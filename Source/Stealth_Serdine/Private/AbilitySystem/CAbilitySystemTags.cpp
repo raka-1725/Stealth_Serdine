@@ -5,3 +5,8 @@
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_STAT_DEAD, "stat.dead", "tag added to the character when they are dead")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_STAT_STUN, "stat.stun", "tag added to the character when they are stunned")
+
+//Tags for things like sprinting and crouching
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_CROUCH, "ability.crouch", "tag added to the character whenever they are crouching.")
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_SPRINT, "ability.sprint", "tag added to the character whenever they are sprinting.")
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_CRAWL, "ability.crawl", "tag added to the character whenever they are crawling.")
