@@ -1,15 +1,16 @@
-// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
+#include "Abilities/GameplayAbility.h"
 #include "CoreMinimal.h"
 #include "GenericTeamAgentInterface.h"
-#include "Abilities/GameplayAbility.h"
+#include "CGameplayAbility.generated.h"
 
 
 /**
  * 
  */
+
 UCLASS()
 class UCGameplayAbility : public UGameplayAbility
 {
