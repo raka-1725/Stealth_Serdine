@@ -1,15 +1,39 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
+
 #pragma once
 
 #include "CoreMinimal.h"
 #include "AbilitySystemComponent.h"
+#include "CAbilityInputID.h"
 #include "CAbilitySystemComponent.generated.h"
 
+/**
+ * 
+ */
 UCLASS()
 class UCAbilitySystemComponent : public UAbilitySystemComponent
 {
 	GENERATED_BODY()
-public:
+	
+protected:
 	UCAbilitySystemComponent();
+	
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Gameplay Effect")
+	TArray<TSubclassOf<UGameplayEffect>> InitialEffects;
+	UPROPERTY(EditDefaultsOnly, Category = "Gameplay Ability")
+	TMap<ECAbilityInputID,TSubclassOf<UGameplayAbility>> InitialAbilities;
+	
+	void HealthChanged(const FOnAttributeChangeData& OnAttributeChangeData);
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Gameplay Effect")
+	TSubclassOf<UGameplayEffect> DeathEffect;
+
+public:
+
+	UFUNCTION()
+	void ApplyInitialEffects();
+	UFUNCTION()
+	void GiveInitialAbilities();
 };

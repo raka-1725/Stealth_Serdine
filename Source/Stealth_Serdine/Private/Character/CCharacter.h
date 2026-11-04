@@ -4,10 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "AbilitySystemInterface.h"
+#include "GameplayTagContainer.h"
+#include "GenericTeamAgentInterface.h"
 #include "CCharacter.generated.h"
 
 UCLASS()
-class ACCharacter : public ACharacter
+class ACCharacter : public ACharacter, public IAbilitySystemInterface, public IGenericTeamAgentInterface
 {
 	GENERATED_BODY()
 
@@ -25,5 +28,39 @@ public:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	
+	
+	//-----------------------------------------------------------//
+	//                    Gameplay Ability                       //
+	//-----------------------------------------------------------//
 
+public:
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+private:
+	void BindGASDelegates();
+	
+	void DeathTagUpdated(const FGameplayTag Tag, int32 Count);
+	void AimTagUpdated(const FGameplayTag Tag, int32 Count);
+	void StunTagUpdated(const FGameplayTag Tag, int32 Count);
+	
+	void SetIsAiming(bool bIsAiming);
+	virtual void OnAimStatChanged(bool bIsAiming);
+	
+	bool bGASDelegateBound;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Ability System", meta = (AllowPrivateAccess = "true"))
+	class UCAbilitySystemComponent* AbilitySystemComponent;
+
+	UPROPERTY()
+	class UCAttributeSet* CAttributeSet;
+
+	//--------------------------------------------------------//
+	//                          Team                         //
+	//-------------------------------------------------------//
+public:
+	virtual void SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
+	virtual FGenericTeamId GetGenericTeamId() const override;
+private:
+	UPROPERTY()
+	FGenericTeamId TeamId;
 };
