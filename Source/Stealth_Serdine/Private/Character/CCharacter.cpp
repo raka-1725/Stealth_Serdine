@@ -83,6 +83,21 @@ void ACCharacter::OnAimStatChanged(bool bIsAiming)
 	//Override in child class
 }
 
+void ACCharacter::OnCrouchStateChanged(bool bIsCrouching)
+{
+	//Override in child class
+}
+
+void ACCharacter::OnSprintStateChanged(bool bIsSprinting)
+{
+	//Override in child class
+}
+
+void ACCharacter::OnCrawlStateChanged(bool bIsCrawling)
+{
+	//Override in child class
+}
+
 void ACCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 {
 	TeamId = NewTeamID;

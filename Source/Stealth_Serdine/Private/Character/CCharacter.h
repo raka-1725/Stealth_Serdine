@@ -45,6 +45,9 @@ private:
 	
 	void SetIsAiming(bool bIsAiming);
 	virtual void OnAimStatChanged(bool bIsAiming);
+	virtual void OnCrouchStateChanged(bool bIsCrouching);
+	virtual void OnSprintStateChanged(bool bIsSprinting);
+	virtual void OnCrawlStateChanged(bool bIsCrawling);
 	
 	bool bGASDelegateBound;
 	
