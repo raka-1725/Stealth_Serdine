@@ -10,7 +10,7 @@
 #include "CAIController.generated.h"
 
 UCLASS()
-class ACAIController : public AAIController, public IAbilitySystemInterface
+class ACAIController : public AAIController
 {
 	GENERATED_BODY()
 public:
@@ -81,11 +81,5 @@ private:
 	
 	void EnableAllSenses();
 	
-	//ASC
-public:
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-protected:
-	UPROPERTY()
-	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	
 };

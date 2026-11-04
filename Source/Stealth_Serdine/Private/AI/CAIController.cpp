@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "Character/CCharacter.h"
 #include "Components/StateTreeAIComponent.h"
 #include "Perception/AISenseConfig.h"
 #include "Perception/AISenseConfig_Hearing.h"
@@ -112,7 +113,7 @@ AActor* ACAIController::GetNextPerceivedActor() const
 
 void ACAIController::ForgetActorIfDead(AActor* ActorToForget)
 {
-	const UAbilitySystemComponent* ActorASC = GetAbilitySystemComponent();
+	const UAbilitySystemComponent* ActorASC = Cast<ACCharacter>(ActorToForget)->GetAbilitySystemComponent();
 	if (!ActorASC) return;
 	if(ActorASC->HasMatchingGameplayTag(TAG_STAT_DEAD))
 	{
@@ -140,7 +141,3 @@ void ACAIController::EnableAllSenses()
 	}
 }
 
-UAbilitySystemComponent* ACAIController::GetAbilitySystemComponent() const
-{
-	return AbilitySystemComponent;
-}
