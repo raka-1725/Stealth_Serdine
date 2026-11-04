@@ -3,13 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AbilitySystemInterface.h"
 #include "AIController.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "GameplayTagContainer.h"
 #include "CAIController.generated.h"
 
 UCLASS()
-class ACAIController : public AAIController
+class ACAIController : public AAIController, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 public:
@@ -28,6 +29,22 @@ private:
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception")
 	class UAISenseConfig_Hearing* HearingConfig;
 	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float SightRadius = 1000.0f;
+	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float LoseSightRadius = 1200.0f;
+	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float SightAge = 5.0f;
+	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float VisionAngle = 180.0f;
+	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float HearingRange = 800.0f;
+	
+	
 	//damage sense for combat
 	//Touch for colliding with other actor
 	//Team for sharing target
@@ -45,6 +62,11 @@ private:
 	AActor* CurrentTarget;
 	
 	
+	
+	
+	UFUNCTION()
+	void TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+	
 	UFUNCTION()
 	void TargetForgotten(AActor* ForgottenActor);
 	
@@ -58,5 +80,12 @@ private:
 	
 	
 	void EnableAllSenses();
+	
+	//ASC
+public:
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+protected:
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	
 };
