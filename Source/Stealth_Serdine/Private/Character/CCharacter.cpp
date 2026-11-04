@@ -1,0 +1,94 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Character/CCharacter.h"
+#include "AbilitySystem/CAbilitySystemComponent.h"
+#include "AbilitySystem/CAbilitySystemTags.h"
+#include "AbilitySystem/CAttributeSet.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+// Sets default values
+ACCharacter::ACCharacter()
+{
+ 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+	
+	AbilitySystemComponent = CreateDefaultSubobject<UCAbilitySystemComponent>("AbilitySystemComponent");
+	CAttributeSet = CreateDefaultSubobject<UCAttributeSet>("CAttributeSet");
+
+}
+
+// Called when the game starts or when spawned
+void ACCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+	AbilitySystemComponent->ApplyInitialEffects();
+	AbilitySystemComponent->GiveInitialAbilities();
+	BindGASDelegates();
+}
+
+// Called every frame
+void ACCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+}
+
+// Called to bind functionality to input
+void ACCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+}
+
+UAbilitySystemComponent* ACCharacter::GetAbilitySystemComponent() const
+{
+	return AbilitySystemComponent;
+}
+
+void ACCharacter::BindGASDelegates()
+{
+	if (bGASDelegateBound || !AbilitySystemComponent){return;}
+	
+	bGASDelegateBound = true;
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_DEAD).AddUObject(this, &ACCharacter::DeathTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_AIM).AddUObject(this, &ACCharacter::AimTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_STUN).AddUObject(this, &ACCharacter::StunTagUpdated);
+}
+
+void ACCharacter::DeathTagUpdated(const FGameplayTag Tag, int32 Count)
+{
+}
+
+void ACCharacter::AimTagUpdated(const FGameplayTag Tag, int32 Count)
+{
+	SetIsAiming(Count != 0);
+}
+
+void ACCharacter::StunTagUpdated(const FGameplayTag Tag, int32 Count)
+{
+
+}
+
+void ACCharacter::SetIsAiming(bool bIsAiming)
+{
+	bUseControllerRotationYaw = bIsAiming;
+	GetCharacterMovement()->bOrientRotationToMovement = !bIsAiming;
+	OnAimStatChanged(bIsAiming);
+}
+
+void ACCharacter::OnAimStatChanged(bool bIsAiming)
+{
+	//Override in child class
+}
+
+void ACCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
+{
+	TeamId = NewTeamID;
+}
+
+FGenericTeamId ACCharacter::GetGenericTeamId() const
+{
+	return TeamId;
+}
