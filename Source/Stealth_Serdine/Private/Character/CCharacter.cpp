@@ -55,6 +55,9 @@ void ACCharacter::BindGASDelegates()
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_DEAD).AddUObject(this, &ACCharacter::DeathTagUpdated);
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_AIM).AddUObject(this, &ACCharacter::AimTagUpdated);
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_STUN).AddUObject(this, &ACCharacter::StunTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_CROUCH).AddUObject(this, &ACCharacter::CrouchTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_CRAWL).AddUObject(this, &ACCharacter::CrawlTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_SPRINT).AddUObject(this, &ACCharacter::SprintTagUpdated);
 }
 
 void ACCharacter::DeathTagUpdated(const FGameplayTag Tag, int32 Count)
@@ -68,7 +71,21 @@ void ACCharacter::AimTagUpdated(const FGameplayTag Tag, int32 Count)
 
 void ACCharacter::StunTagUpdated(const FGameplayTag Tag, int32 Count)
 {
+}
 
+void ACCharacter::CrouchTagUpdated(const FGameplayTag Tag, int32 Count)
+{
+	OnCrouchStateChanged(Count != 0);
+}
+
+void ACCharacter::SprintTagUpdated(FGameplayTag Tag, int32 Count)
+{
+	OnSprintStateChanged(Count != 0);
+}
+
+void ACCharacter::CrawlTagUpdated(FGameplayTag Tag, int32 Count)
+{
+	OnCrawlStateChanged(Count != 0);
 }
 
 void ACCharacter::SetIsAiming(bool bIsAiming)
@@ -79,6 +96,21 @@ void ACCharacter::SetIsAiming(bool bIsAiming)
 }
 
 void ACCharacter::OnAimStatChanged(bool bIsAiming)
+{
+	//Override in child class
+}
+
+void ACCharacter::OnCrouchStateChanged(bool bIsCrouching)
+{
+	//Override in child class
+}
+
+void ACCharacter::OnSprintStateChanged(bool bIsSprinting)
+{
+	//Override in child class
+}
+
+void ACCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
 	//Override in child class
 }

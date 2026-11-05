@@ -42,9 +42,15 @@ private:
 	void DeathTagUpdated(const FGameplayTag Tag, int32 Count);
 	void AimTagUpdated(const FGameplayTag Tag, int32 Count);
 	void StunTagUpdated(const FGameplayTag Tag, int32 Count);
+	void CrouchTagUpdated(const FGameplayTag Tag, int32 Count);
+	void SprintTagUpdated(FGameplayTag Tag, int32 Count);
+	void CrawlTagUpdated(FGameplayTag Tag, int32 Count);
 	
 	void SetIsAiming(bool bIsAiming);
 	virtual void OnAimStatChanged(bool bIsAiming);
+	virtual void OnCrouchStateChanged(bool bIsCrouching);
+	virtual void OnSprintStateChanged(bool bIsSprinting);
+	virtual void OnCrawlStateChanged(bool bIsCrawling);
 	
 	bool bGASDelegateBound;
 	

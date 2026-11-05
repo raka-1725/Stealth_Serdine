@@ -1,0 +1,36 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GenericTeamAgentInterface.h"
+#include "GameFramework/PlayerController.h"
+#include "CPlayerController.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class ACPlayerController : public APlayerController, public IGenericTeamAgentInterface
+{
+	GENERATED_BODY()
+	
+public:
+	virtual void OnPossess(APawn* NewPawn) override;
+
+private:
+	UPROPERTY()
+	class ACPlayerCharacter* CPlayerCharacter;
+	
+	//--------------------------------------------------------//
+	//                          Team                         //
+	//-------------------------------------------------------//
+public:
+	virtual void SetGenericTeamId(const FGenericTeamId& TeamID) override;
+	virtual FGenericTeamId GetGenericTeamId() const override;
+
+private:
+	UPROPERTY()
+	FGenericTeamId TeamId;
+	
+};
