@@ -30,7 +30,7 @@ public:
 	virtual FGenericTeamId GetGenericTeamId() const override;
 
 private:
-	UPROPERTY(Replicated)
+	UPROPERTY()
 	FGenericTeamId TeamId;
 	
 };

@@ -145,6 +145,6 @@ void ACPlayerCharacter::OnSprintStateChanged(bool bIsSprinting)
 
 void ACPlayerCharacter::OnCrouchStateChanged(bool bIsCrouching)
 {
-	LerpCameraToLocalOffsetLocation(bIsCrouching ? CameraCrouchLocationOffset : FVector::ZeroVector);
 	GetCharacterMovement()->bWantsToCrouch = bIsCrouching;
+	GetCharacterMovement()->Crouch();
 }

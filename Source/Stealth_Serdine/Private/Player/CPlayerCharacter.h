@@ -71,9 +71,6 @@ private:
 	FVector CameraAimLocationOffset;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "View")
-	FVector CameraCrouchLocationOffset;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "View")
 	FVector CameraCrawlLocationOffset;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "View")
