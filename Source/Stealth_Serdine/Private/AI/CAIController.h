@@ -3,9 +3,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "AbilitySystemInterface.h"
+
 #include "AIController.h"
 #include "Perception/AIPerceptionComponent.h"
+#include "Perception/AISenseConfig_Sight.h"
+#include "Perception/AISenseConfig_Team.h"
+#include "Perception/AISense_Team.h"
+
+#include "GenericTeamAgentInterface.h"
+
 #include "GameplayTagContainer.h"
 #include "CAIController.generated.h"
 
@@ -29,6 +35,9 @@ private:
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception")
 	class UAISenseConfig_Hearing* HearingConfig;
 	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception")
+	class UAISenseConfig_Team* TeamConfig;
+	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
 	float SightRadius = 1000.0f;
 	
@@ -44,26 +53,37 @@ private:
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
 	float HearingRange = 800.0f;
 	
+	UPROPERTY(VisibleAnywhere, Category = "Perception | Settings")
+	float EventRange = 2000.0f;
+	
 	
 	//damage sense for combat
 	//Touch for colliding with other actor
 	//Team for sharing target
 	
+
 	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
 	class UStateTreeAIComponent* StateTreeComponent;
-	
+public:	
 	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
 	AActor* TargetActor = nullptr;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
 	FVector LastSeenLocation = FVector::ZeroVector;
 	
-	UPROPERTY(VisibleAnywhere, meta = (AllowPrivateAccess="true"))
-	AActor* CurrentTarget;
+	UPROPERTY(EditAnywhere, Category="Behavior")
+	bool bHasSharedTarget = false;
+
+	UPROPERTY(EditAnywhere, Category="Behavior")
+	bool bCanSeeTarget = false;
 	
+	UPROPERTY(EditAnywhere, Category="Behavior")
+	float LastSightingTime = 0.0f;
 	
+	void BroadcastTargetToTeam(AActor* Target);
+	void ReceiveTeamInformation(AActor* Actor,const FAIStimulus& Stimulus);
 	
-	
+private:
 	UFUNCTION()
 	void TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
 	
@@ -78,8 +98,10 @@ private:
 	
 	void ForgetActorIfDead(AActor* ActorToForget);
 	
-	
+	void ClearAndDisableAllSenses();
 	void EnableAllSenses();
 	
-	
+	//tags
+	void PawnDeadTagUpdated(const FGameplayTag Tag, int32 NewCount);
+	void PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount);
 };

@@ -10,6 +10,7 @@
 #include "Perception/AISenseConfig.h"
 #include "Perception/AISenseConfig_Hearing.h"
 #include "Perception/AISenseConfig_Sight.h"
+#include "Perception/AISenseConfig_Team.h"
 
 ACAIController::ACAIController()
 {
@@ -25,7 +26,7 @@ ACAIController::ACAIController()
 	SightConfig->SetMaxAge(SightAge);
 	SightConfig->PeripheralVisionAngleDegrees = VisionAngle;
 	
-	HearingConfig = CreateDefaultSubobject<UAISenseConfig_Hearing>("Hearing Config");
+	HearingConfig = CreateDefaultSubobject<UAISenseConfig_Hearing>("HearingConfig");
 	
 	HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
 	HearingConfig->DetectionByAffiliation.bDetectFriendlies = false;
@@ -33,15 +34,25 @@ ACAIController::ACAIController()
 	
 	HearingConfig->HearingRange = HearingRange;
 	
+	
+	TeamConfig = CreateDefaultSubobject<UAISenseConfig_Team>("TeamConfig");
+	
 	AIPerceptionComponent->ConfigureSense(*SightConfig);
 	AIPerceptionComponent->ConfigureSense(*HearingConfig);
+	AIPerceptionComponent->ConfigureSense(*TeamConfig);
+	
+	AIPerceptionComponent->SetDominantSense(*SightConfig->GetSenseImplementation());
+	
 	StateTreeComponent = CreateDefaultSubobject<UStateTreeAIComponent>("State Tree Component");
+	
+	
 }
 
 void ACAIController::OnPossess(APawn* NewPawn)
 {
 	Super::OnPossess(NewPawn);
-	SetGenericTeamId(FGenericTeamId(0));
+	//SetGenericTeamId(FGenericTeamId(0));
+	PerceptionComponent->RequestStimuliListenerUpdate();
 }
 
 void ACAIController::BeginPlay()
@@ -50,22 +61,57 @@ void ACAIController::BeginPlay()
 	
 	AIPerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &ACAIController::TargetPerceptionUpdated);
 	AIPerceptionComponent->OnTargetPerceptionForgotten.AddDynamic(this, &ACAIController::TargetForgotten);
+	PerceptionComponent->RequestStimuliListenerUpdate();
 }
 
 
+void ACAIController::BroadcastTargetToTeam(AActor* Target)
+{
+	FAITeamStimulusEvent TeamStimulusEvent( this, Target, Target->GetActorLocation(), EventRange, 0,1 );
+}
+
+void ACAIController::ReceiveTeamInformation(AActor* Actor, const FAIStimulus& Stimulus)
+{
+	TargetActor = Actor;
+	LastSeenLocation = Stimulus.StimulusLocation;
+	bHasSharedTarget = true;
+	bCanSeeTarget = false;
+	LastSightingTime = GetWorld()->GetTimeSeconds();
+	UE_LOG(LogTemp,Warning,TEXT("%s received squad target: %s"),*GetName(),*GetNameSafe(Actor));
+}
+
 void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
-	if (Stimulus.WasSuccessfullySensed())
+	const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
+	const FAISenseID SightSenseID = UAISense::GetSenseID(UAISense_Sight::StaticClass());
+	const FAISenseID HearingSenseID = UAISense::GetSenseID(UAISense_Hearing::StaticClass());
+		
+	if (Stimulus.Type == TeamSenseID)
 	{
-		if (!GetCurrentTarget())
+		ReceiveTeamInformation(Actor, Stimulus);
+		return;
+	}
+	
+	if (Stimulus.Type == SightSenseID || Stimulus.Type == HearingSenseID)
+	{
+		if (Stimulus.WasSuccessfullySensed())
 		{
-			SetCurrentTarget(TargetActor);
+			if (!GetCurrentTarget())
+			{
+				SetCurrentTarget(TargetActor);
+			}
 		}
+		else
+		{
+			ForgetActorIfDead(TargetActor);
+			bCanSeeTarget = false;
+			LastSeenLocation = Stimulus.StimulusLocation;
+			bHasSharedTarget = true;
+			LastSightingTime = GetWorld()->GetTimeSeconds();
+		}
+		
 	}
-	else
-	{
-		ForgetActorIfDead(TargetActor);
-	}
+
 }
 
 void ACAIController::TargetForgotten(AActor* ForgottenActor)
@@ -84,17 +130,22 @@ void ACAIController::TargetForgotten(AActor* ForgottenActor)
 
 const UObject* ACAIController::GetCurrentTarget() const
 {
-	return CurrentTarget;
+	return TargetActor;
 }
 
 void ACAIController::SetCurrentTarget(AActor* NewTarget)
 {
-	if (NewTarget != CurrentTarget)
+	if (NewTarget != TargetActor)
 	{
-		CurrentTarget = NewTarget;
+		TargetActor = NewTarget;
 		//StateTreeComponent->SendStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE);
 	}
-	CurrentTarget = NewTarget;
+	TargetActor = NewTarget;
+	LastSightingTime = GetWorld()->GetTimeSeconds();
+	LastSeenLocation = NewTarget->GetActorLocation();
+	bHasSharedTarget = true;
+	bCanSeeTarget = true;
+	BroadcastTargetToTeam(NewTarget);
 }
 
 AActor* ACAIController::GetNextPerceivedActor() const
@@ -132,6 +183,18 @@ void ACAIController::ForgetActorIfDead(AActor* ActorToForget)
 	}
 }
 
+void ACAIController::ClearAndDisableAllSenses()
+{
+	AIPerceptionComponent->AgeStimuli(TNumericLimits<float>::Max());
+
+	for (auto SenseConfigIt = AIPerceptionComponent->GetSensesConfigIterator(); SenseConfigIt; ++SenseConfigIt)
+	{
+		AIPerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(), false);
+	}
+
+	SetCurrentTarget(nullptr);
+}
+
 
 void ACAIController::EnableAllSenses()
 {
@@ -140,4 +203,5 @@ void ACAIController::EnableAllSenses()
 		AIPerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(),true);
 	}
 }
+
 
