@@ -12,3 +12,4 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_CROUCH, "ability.crouch", "tag added 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_SPRINT, "ability.sprint", "tag added to the character whenever they are sprinting.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_CRAWL, "ability.crawl", "tag added to the character whenever they are crawling.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_AIM, "ability.aim", "tag added to the character whenever they are aiming.")
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_SPRINTCOOLDOWN, "ability.sprintCooldown", "tag added to the character to stop them from using sprint until cooldown.")

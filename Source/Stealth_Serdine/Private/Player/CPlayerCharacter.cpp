@@ -50,7 +50,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
-			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
+			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
 		}
 	}
 }
