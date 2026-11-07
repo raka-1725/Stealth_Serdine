@@ -128,6 +128,9 @@ void ACPlayerCharacter::OnAimStatChanged(bool bNewIsAiming)
 
 void ACPlayerCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
+	LerpCameraToLocalOffsetLocation(bIsCrawling ? CameraCrawlLocationOffset : FVector::ZeroVector);
+	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
+	GetCharacterMovement()->Crouch();
 }
 
 void ACPlayerCharacter::OnSprintStateChanged(bool bIsSprinting)
