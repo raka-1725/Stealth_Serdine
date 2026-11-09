@@ -31,21 +31,16 @@ ACAIController::ACAIController()
 	HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
 	HearingConfig->DetectionByAffiliation.bDetectFriendlies = false;
 	HearingConfig->DetectionByAffiliation.bDetectEnemies = false;
-	
 	HearingConfig->HearingRange = HearingRange;
-	
 	
 	TeamConfig = CreateDefaultSubobject<UAISenseConfig_Team>("TeamConfig");
 	
 	AIPerceptionComponent->ConfigureSense(*SightConfig);
 	AIPerceptionComponent->ConfigureSense(*HearingConfig);
 	AIPerceptionComponent->ConfigureSense(*TeamConfig);
-	
 	AIPerceptionComponent->SetDominantSense(*SightConfig->GetSenseImplementation());
 	
 	StateTreeComponent = CreateDefaultSubobject<UStateTreeAIComponent>("State Tree Component");
-	
-	
 }
 
 void ACAIController::OnPossess(APawn* NewPawn)
@@ -53,6 +48,7 @@ void ACAIController::OnPossess(APawn* NewPawn)
 	Super::OnPossess(NewPawn);
 	//SetGenericTeamId(FGenericTeamId(0));
 	PerceptionComponent->RequestStimuliListenerUpdate();
+	
 }
 
 void ACAIController::BeginPlay()
@@ -103,11 +99,11 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 		}
 		else
 		{
-			ForgetActorIfDead(TargetActor);
 			bCanSeeTarget = false;
 			LastSeenLocation = Stimulus.StimulusLocation;
 			bHasSharedTarget = true;
 			LastSightingTime = GetWorld()->GetTimeSeconds();
+			ForgetActorIfDead(TargetActor);
 		}
 		
 	}
@@ -135,17 +131,20 @@ const UObject* ACAIController::GetCurrentTarget() const
 
 void ACAIController::SetCurrentTarget(AActor* NewTarget)
 {
-	if (NewTarget != TargetActor)
-	{
-		TargetActor = NewTarget;
-		//StateTreeComponent->SendStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE);
-	}
+	const bool bChanged = NewTarget != TargetActor;
 	TargetActor = NewTarget;
-	LastSightingTime = GetWorld()->GetTimeSeconds();
-	LastSeenLocation = NewTarget->GetActorLocation();
-	bHasSharedTarget = true;
-	bCanSeeTarget = true;
-	BroadcastTargetToTeam(NewTarget);
+	bHasSharedTarget = NewTarget != nullptr;
+	bCanSeeTarget = NewTarget != nullptr;
+	if (NewTarget)
+	{
+		LastSightingTime = GetWorld()->GetTimeSeconds();
+		LastSeenLocation = NewTarget->GetActorLocation();
+		BroadcastTargetToTeam(NewTarget);
+	}
+	if (bChanged)
+	{
+		StateTreeComponent->SendStateTreeEvent(FStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE));
+	}
 }
 
 AActor* ACAIController::GetNextPerceivedActor() const
