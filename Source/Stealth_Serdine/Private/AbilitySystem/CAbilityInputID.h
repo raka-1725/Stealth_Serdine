@@ -14,6 +14,7 @@ enum class ECAbilityInputID : uint8
 	Sprint					    	UMETA(DisplayName = "Sprint"),
 	Range       					UMETA(DisplayName = "Range"),
 	Melee				        	UMETA(DisplayName = "Melee"),
+	Throw	                        UMETA(DisplayName = "Throw"),
 	
 	Confirm							UMETA(DisplayName = "Confirm"),
 	Cancel							UMETA(DisplayName = "Cancel"),

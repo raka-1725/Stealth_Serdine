@@ -50,7 +50,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
-			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
+			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
 		}
 	}
 }
@@ -128,6 +128,9 @@ void ACPlayerCharacter::OnAimStatChanged(bool bNewIsAiming)
 
 void ACPlayerCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
+	LerpCameraToLocalOffsetLocation(bIsCrawling ? CameraCrawlLocationOffset : FVector::ZeroVector);
+	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
+	GetCharacterMovement()->Crouch();
 }
 
 void ACPlayerCharacter::OnSprintStateChanged(bool bIsSprinting)
