@@ -11,10 +11,14 @@
 #include "Perception/AISenseConfig_Hearing.h"
 #include "Perception/AISenseConfig_Sight.h"
 #include "Perception/AISenseConfig_Team.h"
+#include "Perception/AISense_Sight.h"
+#include "Perception/AISense_Hearing.h"
+#include "Perception/AIPerceptionSystem.h"
+#include "StateTreeEvents.h"
 
 ACAIController::ACAIController()
 {
-	AIPerceptionComponent = CreateDefaultSubobject<UAIPerceptionComponent>("AI Perception Component");
+	SetPerceptionComponent(*CreateDefaultSubobject<UAIPerceptionComponent>("AI Perception Component"));
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>("SightConfig");
 	
 	SightConfig->DetectionByAffiliation.bDetectEnemies = true;
@@ -35,10 +39,10 @@ ACAIController::ACAIController()
 	
 	TeamConfig = CreateDefaultSubobject<UAISenseConfig_Team>("TeamConfig");
 	
-	AIPerceptionComponent->ConfigureSense(*SightConfig);
-	AIPerceptionComponent->ConfigureSense(*HearingConfig);
-	AIPerceptionComponent->ConfigureSense(*TeamConfig);
-	AIPerceptionComponent->SetDominantSense(*SightConfig->GetSenseImplementation());
+	PerceptionComponent->ConfigureSense(*SightConfig);
+	PerceptionComponent->ConfigureSense(*HearingConfig);
+	PerceptionComponent->ConfigureSense(*TeamConfig);
+	PerceptionComponent->SetDominantSense(SightConfig->GetSenseImplementation());
 	
 	StateTreeComponent = CreateDefaultSubobject<UStateTreeAIComponent>("State Tree Component");
 }
@@ -46,7 +50,7 @@ ACAIController::ACAIController()
 void ACAIController::OnPossess(APawn* NewPawn)
 {
 	Super::OnPossess(NewPawn);
-	//SetGenericTeamId(FGenericTeamId(0));
+	SetGenericTeamId(FGenericTeamId(TeamID));
 	PerceptionComponent->RequestStimuliListenerUpdate();
 	
 }
@@ -55,8 +59,8 @@ void ACAIController::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	AIPerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &ACAIController::TargetPerceptionUpdated);
-	AIPerceptionComponent->OnTargetPerceptionForgotten.AddDynamic(this, &ACAIController::TargetForgotten);
+	PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &ACAIController::TargetPerceptionUpdated);
+	PerceptionComponent->OnTargetPerceptionForgotten.AddDynamic(this, &ACAIController::TargetForgotten);
 	PerceptionComponent->RequestStimuliListenerUpdate();
 }
 
@@ -64,6 +68,12 @@ void ACAIController::BeginPlay()
 void ACAIController::BroadcastTargetToTeam(AActor* Target)
 {
 	FAITeamStimulusEvent TeamStimulusEvent( this, Target, Target->GetActorLocation(), EventRange, 0,1 );
+	
+	if (UAIPerceptionSystem* System = UAIPerceptionSystem::GetCurrent(GetWorld()))
+	{
+		System->OnEvent(TeamStimulusEvent);
+	}
+	
 }
 
 void ACAIController::ReceiveTeamInformation(AActor* Actor, const FAIStimulus& Stimulus)
@@ -92,18 +102,20 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 	{
 		if (Stimulus.WasSuccessfullySensed())
 		{
-			if (!GetCurrentTarget())
+			if (!TargetActor) 
+				SetCurrentTarget(Actor);
+			else if (Actor == TargetActor)
 			{
-				SetCurrentTarget(TargetActor);
+				bCanSeeTarget = true; LastSeenLocation = Actor->GetActorLocation();
 			}
 		}
-		else
+		else if (Actor == TargetActor)
 		{
 			bCanSeeTarget = false;
 			LastSeenLocation = Stimulus.StimulusLocation;
 			bHasSharedTarget = true;
 			LastSightingTime = GetWorld()->GetTimeSeconds();
-			ForgetActorIfDead(TargetActor);
+			ForgetActorIfDead(Actor);
 		}
 		
 	}
@@ -124,7 +136,7 @@ void ACAIController::TargetForgotten(AActor* ForgottenActor)
 	}
 }
 
-const UObject* ACAIController::GetCurrentTarget() const
+AActor* ACAIController::GetCurrentTarget() const
 {
 	return TargetActor;
 }
@@ -143,7 +155,8 @@ void ACAIController::SetCurrentTarget(AActor* NewTarget)
 	}
 	if (bChanged)
 	{
-		StateTreeComponent->SendStateTreeEvent(FStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE));
+		//Add tag in gas
+		//StateTreeComponent->SendStateTreeEvent(FStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE));
 	}
 }
 
@@ -152,7 +165,7 @@ AActor* ACAIController::GetNextPerceivedActor() const
 	if (PerceptionComponent)
 	{
 		TArray<AActor*> Actors;
-		AIPerceptionComponent->GetPerceivedHostileActors(Actors);
+		PerceptionComponent->GetPerceivedHostileActors(Actors);
 		if (Actors.Num() != 0)
 		{
 			return Actors[0];
@@ -163,32 +176,22 @@ AActor* ACAIController::GetNextPerceivedActor() const
 
 void ACAIController::ForgetActorIfDead(AActor* ActorToForget)
 {
-	const UAbilitySystemComponent* ActorASC = Cast<ACCharacter>(ActorToForget)->GetAbilitySystemComponent();
-	if (!ActorASC) return;
-	if(ActorASC->HasMatchingGameplayTag(TAG_STAT_DEAD))
+	const ACCharacter* Char = Cast<ACCharacter>(ActorToForget);
+	const UAbilitySystemComponent* ASC = Char ? Char->GetAbilitySystemComponent() : nullptr;
+	if (ASC && ASC->HasMatchingGameplayTag(TAG_STAT_DEAD))
 	{
-		for (UAIPerceptionComponent::TActorPerceptionContainer::TIterator Iter = AIPerceptionComponent->GetPerceptualDataIterator(); Iter; ++Iter)
-		{
-			if (Iter->Key == ActorToForget)
-			{
-				continue;
-			}
-			
-			for (FAIStimulus& Stimulus : Iter->Value.LastSensedStimuli)
-			{
-				Stimulus.SetStimulusAge(TNumericLimits<float>::Max());
-			}
-		}
+		PerceptionComponent->ForgetActor(ActorToForget);
+		if (TargetActor == ActorToForget) SetCurrentTarget(GetNextPerceivedActor());
 	}
 }
 
 void ACAIController::ClearAndDisableAllSenses()
 {
-	AIPerceptionComponent->AgeStimuli(TNumericLimits<float>::Max());
+	PerceptionComponent->AgeStimuli(TNumericLimits<float>::Max());
 
-	for (auto SenseConfigIt = AIPerceptionComponent->GetSensesConfigIterator(); SenseConfigIt; ++SenseConfigIt)
+	for (auto SenseConfigIt = PerceptionComponent->GetSensesConfigIterator(); SenseConfigIt; ++SenseConfigIt)
 	{
-		AIPerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(), false);
+		PerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(), false);
 	}
 
 	SetCurrentTarget(nullptr);
@@ -197,9 +200,9 @@ void ACAIController::ClearAndDisableAllSenses()
 
 void ACAIController::EnableAllSenses()
 {
-	for (auto SenseConfigIt = AIPerceptionComponent->GetSensesConfigIterator(); SenseConfigIt; ++SenseConfigIt)
+	for (auto SenseConfigIt = PerceptionComponent->GetSensesConfigIterator(); SenseConfigIt; ++SenseConfigIt)
 	{
-		AIPerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(),true);
+		PerceptionComponent->SetSenseEnabled((*SenseConfigIt)->GetSenseImplementation(),true);
 	}
 }
 

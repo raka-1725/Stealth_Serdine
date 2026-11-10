@@ -6,6 +6,7 @@
 
 #include "AIController.h"
 #include "Perception/AIPerceptionComponent.h"
+#include "Perception/AIPerceptionTypes.h" 
 #include "Perception/AISenseConfig_Sight.h"
 #include "Perception/AISenseConfig_Team.h"
 #include "Perception/AISense_Team.h"
@@ -26,8 +27,6 @@ public:
 	virtual void BeginPlay() override;
 
 private:
-	UPROPERTY(VisibleDefaultsOnly, Category = "Perception")
-	class UAIPerceptionComponent* AIPerceptionComponent;
 	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception")
 	class UAISenseConfig_Sight* SightConfig;
@@ -56,14 +55,17 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Perception | Settings")
 	float EventRange = 2000.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Team")
+	uint8 TeamID = 1;
 	
 	//damage sense for combat
 	//Touch for colliding with other actor
 	//Team for sharing target
 	
 
-	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
+	UPROPERTY(EditDefaultsOnly, Category = "StateTree")
 	class UStateTreeAIComponent* StateTreeComponent;
+	
 public:	
 	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
 	AActor* TargetActor = nullptr;
@@ -80,6 +82,7 @@ public:
 	UPROPERTY(EditAnywhere, Category="Behavior")
 	float LastSightingTime = 0.0f;
 	
+	AActor* GetCurrentTarget() const;
 	void BroadcastTargetToTeam(AActor* Target);
 	void ReceiveTeamInformation(AActor* Actor,const FAIStimulus& Stimulus);
 	
@@ -90,7 +93,6 @@ private:
 	UFUNCTION()
 	void TargetForgotten(AActor* ForgottenActor);
 	
-	const UObject* GetCurrentTarget() const;
 	
 	void SetCurrentTarget(AActor* NewTarget);
 	
