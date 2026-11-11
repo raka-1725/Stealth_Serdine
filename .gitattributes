@@ -4,3 +4,7 @@ Content/_Stealth_Serdine/LFS/**/BP_* filter= diff= merge= -text
 Content/Monsters_Underwater_Pack/** filter=lfs diff=lfs merge=lfs -text
 Content/Monsters_Underwater_Pack/**/BP_* filter= diff= merge= -text
 Content/Monsters_Underwater_Pack/**/*.umap filter= diff= merge= -text
+
+Content/YI_NPC/** filter=lfs diff=lfs merge=lfs -text
+Content/YI_NPC/**/BP_* filter= diff= merge= -text
+Content/YI_NPC/**/*.umap filter= diff= merge= -text
