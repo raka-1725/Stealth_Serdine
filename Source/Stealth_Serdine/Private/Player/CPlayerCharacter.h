@@ -10,6 +10,24 @@
 /**
  * 
  */
+
+class UGameplayEffect;
+//Each Slot is numbered based on the number keys on the top.
+UENUM()
+enum class EWeaponSlot : uint8
+{
+	None					UMETA(DisplayName = "None"),
+	Slot1					UMETA(DisplayName = "Slot 1"),
+	Slot2					UMETA(DisplayName = "Slot 2"),
+	Slot3					UMETA(DisplayName = "Slot 3"),
+	Slot4					UMETA(DisplayName = "Slot 4"),
+	Slot5					UMETA(DisplayName = "Slot 5"),
+	Slot6					UMETA(DisplayName = "Slot 6"),
+	Slot7					UMETA(DisplayName = "Slot 7"),
+	Slot8					UMETA(DisplayName = "Slot 8"),
+	Slot9					UMETA(DisplayName = "Slot 9"),
+	Slot0					UMETA(DisplayName = "Slot 0"),
+};
 UCLASS()
 class ACPlayerCharacter : public ACCharacter
 {
@@ -102,5 +120,21 @@ private:
 	virtual void OnCrawlStateChanged(bool bIsCrawling) override;
 	virtual void OnSprintStateChanged(bool bIsSprinting) override;
 	virtual void OnCrouchStateChanged(bool bIsCrouching) override;
+	
+	
+	//--------------------------------------------------------------------//
+	//                               Weapons                              //
+	//--------------------------------------------------------------------//
+	
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TMap<EWeaponSlot, class UInputAction*> WeaponSlotSelectionInputActions;
+	UPROPERTY(EditDefaultsOnly, Category = "WeaponSlot")
+	TMap<EWeaponSlot, TSubclassOf<UGameplayEffect>> WeaponSlotTagEffects;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "WeaponSlot")
+	FGameplayTagContainer SlotTags;
+	
+	void HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue, EWeaponSlot SlotID);
 
 };

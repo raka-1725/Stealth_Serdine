@@ -39,5 +39,9 @@ public:
 	//The CharacterRightVector is the Forward Vector of the character.
 	UFUNCTION()
 	void ApplyThrowImpulse(FVector CharacterForward, FVector CharacterRightVector);
+	
+	//This should be interpolated and made movement into an Arc.
+	UFUNCTION()
+	void MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint);
 
 };

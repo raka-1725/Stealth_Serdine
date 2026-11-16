@@ -21,6 +21,8 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, Health);
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, MaxAmmo);
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, Ammo);
+	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, PipesHeld);
+	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, MaxPipes);
 	
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
@@ -35,4 +37,9 @@ private:
 	FGameplayAttributeData Ammo;
 	UPROPERTY()
 	FGameplayAttributeData MaxAmmo;
+	
+	UPROPERTY()
+	FGameplayAttributeData PipesHeld;
+	UPROPERTY()
+	FGameplayAttributeData MaxPipes;
 };

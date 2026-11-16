@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "AbilitySystem/CAbilitySystemComponent.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
 
 ACPlayerCharacter::ACPlayerCharacter()
@@ -33,7 +34,7 @@ ACPlayerCharacter::ACPlayerCharacter()
 	CameraBoom->SetupAttachment(FirstPersonMeshComponent, FName("head"));
 	
 	CameraBoom->bUsePawnControlRotation = true;
-	bUseControllerRotationYaw = false;
+	bUseControllerRotationYaw = true;
 	ViewCam->SetupAttachment(CameraBoom);
 	CameraBoom->SetRelativeLocationAndRotation(FirstPersonCameraOffset, FRotator(0.0f, 90.0f, -90.0f));
 	ViewCam->bEnableFirstPersonFieldOfView = true;
@@ -71,6 +72,11 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
 			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
+		}
+		
+		for (const TPair<EWeaponSlot, UInputAction*>& InputActionPair : WeaponSlotSelectionInputActions)
+		{
+			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleWeaponSlotInputAction, InputActionPair.Key);
 		}
 	}
 }
@@ -170,4 +176,12 @@ void ACPlayerCharacter::OnCrouchStateChanged(bool bIsCrouching)
 {
 	GetCharacterMovement()->bWantsToCrouch = bIsCrouching;
 	GetCharacterMovement()->Crouch();
+}
+
+void ACPlayerCharacter::HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue,
+	EWeaponSlot SlotID)
+{
+	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
+	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
+	GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
 }

@@ -16,7 +16,8 @@
 
 UGA_ItemThrow::UGA_ItemThrow()
 {
-	ActivationOwnedTags.AddTag(TAG_ABILITY_AIM);
+	ActivationOwnedTags.AddTag(TAG_ABILITY_AIM_THROW);
+	ActivationRequiredTags.AddTag(TAG_ABILITY_WEAPONHELDTYPE_MELEE);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_SPRINT);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CRAWL);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CROUCH);
@@ -79,7 +80,9 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		
 		if (ItemThrown)
 		{
-			ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
+			//ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
+			FVector TargetActorLocation = FVector(TargetActor->GetTargetLocation().X, TargetActor->GetTargetLocation().Y, TargetActor->GetTargetLocation().Z * 2);
+			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation);
 		}
 	}
 	

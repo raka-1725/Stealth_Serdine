@@ -26,6 +26,7 @@ void AThrowableItem::Tick(float DeltaTime)
 
 }
 
+//Change this to be an Interpolation of Movement Based on the Player's position and the End Location
 void AThrowableItem::ApplyThrowImpulse(FVector CharacterForward, FVector CharacterRightVector)
 {
 	FVector ImpulseDirection = CharacterRightVector.RotateAngleAxis(20.0f, CharacterForward);
@@ -37,5 +38,10 @@ void AThrowableItem::ApplyThrowImpulse(FVector CharacterForward, FVector Charact
 	ItemMeshComponent->AddImpulse(ImpulseDirection * (ThrowImpulseStrength * 2));
 	
 	UE_LOG(LogTemp, Warning, TEXT("ItemThrown"));
+}
+
+void AThrowableItem::MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint)
+{
+	this->SetActorLocation(EndPoint);
 }
 
