@@ -3,7 +3,10 @@
 
 #include "Animation/CAnimInstance.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystemComponent.h"
 #include "GameplayTagContainer.h"
+#include "AbilitySystem/CAbilitySystemTags.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -15,6 +18,13 @@ void UCAnimInstance::NativeInitializeAnimation()
 	if (OwningCharacter)
 	{
 		OwningCharacterMovementComponent = OwningCharacter->GetCharacterMovement();
+	}
+	
+	if (UAbilitySystemComponent* OwnerASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TryGetPawnOwner()))
+	{
+		OwnerASC->RegisterGameplayTagEvent(TAG_ABILITY_AIM_THROW).AddUObject(this, &UCAnimInstance::AimTagUpdated);
+		OwnerASC->RegisterGameplayTagEvent(TAG_ABILITY_CRAWL).AddUObject(this, &UCAnimInstance::CrawlTagUpdated);
+		OwnerASC->RegisterGameplayTagEvent(TAG_ABILITY_CROUCH).AddUObject(this, &UCAnimInstance::CrouchTagUpdated);
 	}
 }
 
@@ -40,4 +50,15 @@ void UCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 void UCAnimInstance::AimTagUpdated(const FGameplayTag Tag, int32 NewCount)
 {
+	bIsAiming = NewCount > 0;
+}
+
+void UCAnimInstance::CrouchTagUpdated(const FGameplayTag Tag, int32 NewCount)
+{
+	bIsCrouching = NewCount > 0;
+}
+
+void UCAnimInstance::CrawlTagUpdated(const FGameplayTag Tag, int32 NewCount)
+{
+	bIsCrawling = NewCount > 0;
 }

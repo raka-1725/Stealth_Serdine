@@ -58,6 +58,11 @@ private:
 	UPROPERTY(BlueprintReadOnly, meta=(AllowPrivateAccess))
 	bool bIsAiming;
 	UPROPERTY(BlueprintReadOnly, meta=(AllowPrivateAccess))
+	bool bIsCrawling;
+	UPROPERTY(BlueprintReadOnly, meta=(AllowPrivateAccess))
+	bool bIsCrouching;
+	
+	UPROPERTY(BlueprintReadOnly, meta=(AllowPrivateAccess))
 	float YawSpeed;
 
 	UPROPERTY(BlueprintReadOnly, meta=(AllowPrivateAccess))
@@ -72,4 +77,6 @@ private:
 	FRotator LookRotationOffset;
 	
 	void AimTagUpdated(const FGameplayTag Tag, int32 NewCount);
+	void CrouchTagUpdated(const FGameplayTag Tag, int32 NewCount);
+	void CrawlTagUpdated(const FGameplayTag Tag, int32 NewCount);
 };
