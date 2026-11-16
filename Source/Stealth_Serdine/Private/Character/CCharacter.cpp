@@ -5,7 +5,9 @@
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "AbilitySystem/CAttributeSet.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Stealth_Serdine/Stealth_Serdine.h"
 
 // Sets default values
 ACCharacter::ACCharacter()
@@ -15,6 +17,11 @@ ACCharacter::ACCharacter()
 	
 	AbilitySystemComponent = CreateDefaultSubobject<UCAbilitySystemComponent>("AbilitySystemComponent");
 	CAttributeSet = CreateDefaultSubobject<UCAttributeSet>("CAttributeSet");
+	
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_CAMERA_BOOM, ECR_Ignore);
+    	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_TARGET, ECR_Ignore);
+    	GetMesh()->SetCollisionResponseToChannel(ECC_CAMERA_BOOM, ECR_Ignore);
+    	GetMesh()->SetCollisionResponseToChannel(ECC_TARGET, ECR_Ignore);
 
 }
 

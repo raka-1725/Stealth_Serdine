@@ -13,18 +13,33 @@
 
 ACPlayerCharacter::ACPlayerCharacter()
 {
+	// Create a first person mesh component for the owning player.
+	FirstPersonMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FirstPersonMesh"));
+	check(FirstPersonMeshComponent != nullptr);
+ 
+	// Attach the FirstPerson mesh to the Skeletal Mesh
+	FirstPersonMeshComponent->SetupAttachment(GetMesh());
+	FirstPersonMeshComponent->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+	FirstPersonMeshComponent->SetCollisionProfileName(FName("NoCollision"));
+	
+	GetMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::WorldSpaceRepresentation;
+
+	GetCharacterMovement()->bOrientRotationToMovement = false;
+	GetCharacterMovement()->RotationRate = FRotator(720.f);
+	
+	ViewCam = CreateDefaultSubobject<UCameraComponent>("View Cam");
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>("Camera Boom");
 	CameraBoom->ProbeChannel = ECC_CAMERA_BOOM;
-	CameraBoom->SetupAttachment(GetRootComponent());
-
-	ViewCam = CreateDefaultSubobject<UCameraComponent>("View Cam");
-	ViewCam->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
-
+	CameraBoom->SetupAttachment(FirstPersonMeshComponent, FName("head"));
+	
 	CameraBoom->bUsePawnControlRotation = true;
 	bUseControllerRotationYaw = false;
-
-	GetCharacterMovement()->bOrientRotationToMovement = true;
-	GetCharacterMovement()->RotationRate = FRotator(720.f);
+	ViewCam->SetupAttachment(CameraBoom);
+	CameraBoom->SetRelativeLocationAndRotation(FirstPersonCameraOffset, FRotator(0.0f, 90.0f, -90.0f));
+	ViewCam->bEnableFirstPersonFieldOfView = true;
+	ViewCam->bEnableFirstPersonScale = true;
+	ViewCam->FirstPersonFieldOfView = FirstPersonFieldOfView;
+	ViewCam->FirstPersonScale = FirstPersonScale;
 }
 
 void ACPlayerCharacter::PawnClientRestart()
@@ -38,6 +53,11 @@ void ACPlayerCharacter::PawnClientRestart()
 	}
 	
 	CachedWalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	FirstPersonMeshComponent->SetOnlyOwnerSee(true);
+	GetMesh()->SetOwnerNoSee(true);
+	// Make the 3rd-person mesh cast a shadow
+	GetMesh()->CastShadow = true;
+	GetMesh()->bCastHiddenShadow = true;
 }
 
 void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) 

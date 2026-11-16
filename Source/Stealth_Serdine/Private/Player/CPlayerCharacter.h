@@ -26,6 +26,10 @@ private:
 
 	UPROPERTY(VisibleDefaultsOnly, Category = "Camera")
 	class UCameraComponent* ViewCam;
+	
+	//Player First Person Mesh
+	UPROPERTY(VisibleDefaultsOnly, Category = "Camera")
+	TObjectPtr<class USkeletalMeshComponent> FirstPersonMeshComponent;
 
 	//--------------------------------------------------------------------//
 	//                               Input                                //
@@ -52,12 +56,13 @@ private:
 	void HandleLookInput(const struct FInputActionValue& InputActionValue); 
 	
 	void HandleMoveInput(const struct FInputActionValue& InputActionValue);
-
+	
+public:
 	FVector GetRightDirection() const; 
 	FVector GetLookFwdDirection() const;
 	FVector GetMoveFwdDirection() const;
 	
-	
+private:	
 	UPROPERTY(EditDefaultsOnly, Category = "Locomotion")
 	float SprintMult = 2.0f;
 	UPROPERTY(EditDefaultsOnly, Category = "Locomotion")
@@ -77,6 +82,18 @@ private:
 	float CameraLerpSpeed = 20.0f;
 	
 	FTimerHandle CameraLerpTimerHandle;
+	
+	// Offset for the first-person camera
+	UPROPERTY(EditAnywhere, Category = Camera)
+	FVector FirstPersonCameraOffset = FVector(2.8f, 5.9f, 0.0f);
+ 
+	// First-person primitives field of view
+	UPROPERTY(EditAnywhere, Category = Camera)
+	float FirstPersonFieldOfView = 70.0f;
+ 
+	// First-person primitives view scale
+	UPROPERTY(EditAnywhere, Category = Camera)
+	float FirstPersonScale = 0.6f;
 	
 	void LerpCameraToLocalOffsetLocation(const FVector& Goal);
 	void TickCameraLocationOffsetLerp(FVector Goal);
