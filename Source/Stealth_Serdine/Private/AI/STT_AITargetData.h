@@ -18,10 +18,10 @@ struct FCAITargetInstanceData
 {
 	GENERATED_BODY()
 	UPROPERTY(EditAnywhere, Category="Context") TObjectPtr<AAIController> Controller;
-	UPROPERTY(VisibleAnywhere, Category="Output") TObjectPtr<AActor> Target;
-	UPROPERTY(VisibleAnywhere, Category="Output") FVector LastSeenLocation = FVector::ZeroVector;
-	UPROPERTY(VisibleAnywhere, Category="Output") bool bCanSeeTarget = false;
-	UPROPERTY(VisibleAnywhere, Category="Output") bool bHasTarget = false;
+	UPROPERTY(VisibleAnywhere, Category="Input") TObjectPtr<AActor> Target;
+	UPROPERTY(VisibleAnywhere, Category="Input") FVector LastSeenLocation = FVector::ZeroVector;
+	UPROPERTY(VisibleAnywhere, Category="Status") bool bCanSeeTarget = false;
+	UPROPERTY(VisibleAnywhere, Category="Status") bool bHasTarget = false;
 };
 
 

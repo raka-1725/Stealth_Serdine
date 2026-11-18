@@ -86,6 +86,8 @@ public:
 	void BroadcastTargetToTeam(AActor* Target);
 	void ReceiveTeamInformation(AActor* Actor,const FAIStimulus& Stimulus);
 	
+	void ClearCurrentTarget() { SetCurrentTarget(nullptr); };
+	
 private:
 	UFUNCTION()
 	void TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
