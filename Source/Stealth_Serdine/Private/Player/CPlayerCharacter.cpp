@@ -4,6 +4,7 @@
 #include "Player/CPlayerCharacter.h"
 
 #include "AbilitySystemComponent.h"
+#include "CPlayerCameraManager.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -41,6 +42,9 @@ ACPlayerCharacter::ACPlayerCharacter()
 	ViewCam->bEnableFirstPersonScale = true;
 	ViewCam->FirstPersonFieldOfView = FirstPersonFieldOfView;
 	ViewCam->FirstPersonScale = FirstPersonScale;
+	
+	HeldWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldWeaponMesh"));
+	HeldWeaponMesh->SetupAttachment(FirstPersonMeshComponent, FName("hand_r"));
 }
 
 void ACPlayerCharacter::PawnClientRestart()
@@ -184,4 +188,13 @@ void ACPlayerCharacter::HandleWeaponSlotInputAction(const struct FInputActionVal
 	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
 	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
 	GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
+	
+	if (SlotID == EWeaponSlot::Slot1)
+	{
+		HeldWeaponMesh->SetStaticMesh(MeleeWeapon);
+	}
+	if (SlotID == EWeaponSlot::Slot2)
+	{
+		HeldWeaponMesh->SetStaticMesh(RangeWeapon);
+	}
 }

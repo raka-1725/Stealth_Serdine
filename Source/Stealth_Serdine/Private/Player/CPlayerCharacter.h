@@ -113,6 +113,11 @@ private:
 	UPROPERTY(EditAnywhere, Category = Camera)
 	float FirstPersonScale = 0.6f;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Camera")
+	float CameraPitchUpperLimit = 75.0f;
+	UPROPERTY(EditDefaultsOnly, Category = "Camera")
+	float CameraPitchLowerLimit = -75.0f;
+	
 	void LerpCameraToLocalOffsetLocation(const FVector& Goal);
 	void TickCameraLocationOffsetLerp(FVector Goal);
 	
@@ -136,5 +141,12 @@ private:
 	FGameplayTagContainer SlotTags;
 	
 	void HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue, EWeaponSlot SlotID);
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	TObjectPtr<class UStaticMeshComponent> HeldWeaponMesh;
+	UPROPERTY(EditDefaultsOnly, Category= "Weapon")
+	UStaticMesh* MeleeWeapon;
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	UStaticMesh* RangeWeapon;
 
 };

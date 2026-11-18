@@ -27,20 +27,17 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
                                     const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, ThrowMontage);
-	//PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	//PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	//PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	//PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
 	
 	PlayMontageAndWait->ReadyForActivation();
 	
 	UAbilityTask_WaitTargetData* WaitTargetData = UAbilityTask_WaitTargetData::WaitTargetData(this, NAME_None, EGameplayTargetingConfirmation::UserConfirmed, TargetActorClass);
-	//UAbilityTask_WaitConfirm* WaitConfirm = UAbilityTask_WaitConfirm::WaitConfirm(this);
-	//WaitConfirm->OnConfirm.AddDynamic(this, &UGA_ItemThrow::TargetConfirmed);
 	WaitTargetData->ValidData.AddDynamic(this, &UGA_ItemThrow::TargetConfirmed);
 	WaitTargetData->Cancelled.AddDynamic(this, &UGA_ItemThrow::TargetCancelled);
 	WaitTargetData->ReadyForActivation();
-	//WaitConfirm->ReadyForActivation();
 	
 	WaitTargetData->BeginSpawningActor(this, TargetActorClass, TargetActor);
 	// You configure it here
