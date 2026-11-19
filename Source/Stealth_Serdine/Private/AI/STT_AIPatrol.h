@@ -73,11 +73,14 @@ private:
 		UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(AIC->GetWorld());
 		FNavLocation Point;
 		
+		UE_LOG(LogTemp, Log, TEXT("Starting Nav Location"));
+		
 		//random point in radius -> change it to waypoint system?
 		if (!NavSys || !NavSys->GetRandomReachablePointInRadius(Origin, Data.PatrolRadius, Point)) return false;
 
 		Data.CurrentDestination = Point.Location;
 		return CAIStateTree::RequestMove(AIC, nullptr, Data.CurrentDestination, Data.AcceptanceRadius) == EStateTreeRunStatus::Running;
+		
 	}
 	
 };
