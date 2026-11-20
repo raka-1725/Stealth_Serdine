@@ -40,14 +40,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category="Throw Params",meta=(AllowPrivateAccess=true))
 	float ProjectileSpeed = 100.0f;
 	
-	FTimerHandle ThrowTimerHandle;
-	
 	UPROPERTY()
 	FVector EndPosition;
 	UPROPERTY()
 	FVector StartPosition;
-	UPROPERTY()
-	float ViewRotationPitch;
 	
 	UFUNCTION()
 	void MoveItemToEndLocation();
@@ -65,6 +61,6 @@ public:
 	
 	//This should be interpolated and made movement into an Arc.
 	UFUNCTION()
-	void MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint, FRotator ViewRotation);
+	void MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint, float ThrowSpeed, TArray<AActor*> ActorsToIgnore);
 
 };

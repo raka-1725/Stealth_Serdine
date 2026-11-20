@@ -9,6 +9,7 @@
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 
 void UCAnimInstance::NativeInitializeAnimation()
 {
@@ -40,6 +41,15 @@ void UCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		FRotator ControlRotation = OwningCharacter->GetBaseAimRotation();
 		ForwardSpeed = Velocity.Dot(ControlRotation.Vector());
 		RightSpeed = -Velocity.Dot(ControlRotation.Vector().Cross(FVector::UpVector));
+		
+		FRotator BodyRotation = OwningCharacter->GetActorRotation();
+		FRotator BodyRotationDelta = UKismetMathLibrary::NormalizedDeltaRotator(BodyRotation, BodyPrevRotation);
+
+		YawSpeed = BodyRotationDelta.Yaw / DeltaSeconds;
+		SmoothedYawSpeed = UKismetMathLibrary::FInterpTo(SmoothedYawSpeed, YawSpeed, DeltaSeconds, YawSpeedSmoothLerpRate);
+		BodyPrevRotation = BodyRotation;
+		
+		LookRotationOffset = UKismetMathLibrary::NormalizedDeltaRotator(ControlRotation, BodyRotation);
 	}
 	
 	if (OwningCharacterMovementComponent)

@@ -12,6 +12,8 @@
 #include "Abilities/Tasks/AbilityTask_WaitConfirm.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "Items/ThrowableItem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
 #include "Player/CPlayerCharacter.h"
 
 UGA_ItemThrow::UGA_ItemThrow()
@@ -48,6 +50,7 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 		GroundPickActor->SetTargetTraceRange((TargetTraceRange));
 		GroundPickActor->AddTargetTeamAttitude(ETeamAttitude::Hostile);
 		GroundPickActor->SetShouldDrawDebug(bShouldDrawDebug);
+		GroundPickActor->SetThrowImpulseSpeed(ThrowSpeed);
 	}
 	
 	WaitTargetData->FinishSpawningActor(this, TargetActor);
@@ -70,8 +73,10 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		FActorSpawnParameters SpawnParams;
 		ACPlayerCharacter* Owner = GetActorForParameters();
 		SpawnParams.Owner = Owner;
-		FVector SpawnLocation = FVector(Owner->GetActorLocation().X + 10.0f, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z);
+		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 50.0f);
 		FRotator SpawnRotation = TargetActor->GetActorRotation();
+		TArray<AActor*> ActorsToIgnore;
+		ActorsToIgnore.Add(Owner);
 		
 		AThrowableItem* ItemThrown = GetWorld()->SpawnActor<AThrowableItem>(InstantiatedActor, SpawnLocation, SpawnRotation, SpawnParams);
 		
@@ -79,8 +84,7 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		{
 			//ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
 			FVector TargetActorLocation = FVector(TargetActor->GetTargetLocation().X, TargetActor->GetTargetLocation().Y, TargetActor->GetTargetLocation().Z * 2);
-			FRotator ViewRotation = Owner->GetViewRotation();
-			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation, ViewRotation);
+			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation, ThrowSpeed, ActorsToIgnore);
 		}
 	}
 	

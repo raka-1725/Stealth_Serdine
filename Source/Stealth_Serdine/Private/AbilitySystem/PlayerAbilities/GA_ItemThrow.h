@@ -41,6 +41,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category="Targeting")
 	float StunDuration = 3.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Targeting")
+	float ThrowSpeed = 200.0f;
+	
 	UFUNCTION()
 	void TargetConfirmed(const FGameplayAbilityTargetDataHandle& TargetDataHandle);
 	UFUNCTION()

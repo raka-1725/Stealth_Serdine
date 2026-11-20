@@ -21,6 +21,7 @@ class ATA_ItemGroundPick : public AGameplayAbilityTargetActor
 	void SetTargetTraceRange(float NewTargetTraceRange) {TargetTraceRange = NewTargetTraceRange; };
 	void SetShouldDrawDebug(bool bNewShouldDrawDebug) { bShouldDrawDebug = bNewShouldDrawDebug; };
 	void AddTargetTeamAttitude(ETeamAttitude::Type NewTeamAttitude) {TargetTeamAttitutes.Add(NewTeamAttitude); };
+	void SetThrowImpulseSpeed(float NewImpulseSpeed){ThrowImpulseSpeed = NewImpulseSpeed; };
 	
 protected:
 	virtual void Tick(float DeltaSeconds) override;
@@ -43,5 +44,8 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category="Targeting")
 	TSet<TEnumAsByte<ETeamAttitude::Type>> TargetTeamAttitutes;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Throwing")
+	float ThrowImpulseSpeed = 1000.0f;
 	
 };

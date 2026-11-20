@@ -4,9 +4,14 @@
 #include "AbilitySystem/PlayerAbilities/TA_ItemGroundPick.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
+#include "GameplayCueSet.h"
 #include "Abilities/GameplayAbility.h"
+#include "Animation/AnimInstanceProxy.h"
 #include "Components/DecalComponent.h"
 #include "Engine/OverlapResult.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
+#include "Player/CPlayerCharacter.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
 
 ATA_ItemGroundPick::ATA_ItemGroundPick()
@@ -66,9 +71,22 @@ void ATA_ItemGroundPick::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	
+	AActor* AbilityOwner = OwningAbility->GetAvatarActorFromActorInfo();
+	ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(AbilityOwner);
+	FPredictProjectilePathParams PredictProjectilePathParams;
+	PredictProjectilePathParams.ActorsToIgnore.Add(AbilityOwner);
+	FVector StartPosition = FVector(AbilityOwner->GetActorLocation().X, AbilityOwner->GetActorLocation().Y, AbilityOwner->GetActorLocation().Z + 50.0f);
+	PredictProjectilePathParams.StartLocation = StartPosition;
+	PredictProjectilePathParams.LaunchVelocity = Player->GetLookFwdDirection() * ThrowImpulseSpeed;
+	PredictProjectilePathParams.bTraceWithCollision = true;
+	PredictProjectilePathParams.DrawDebugType = EDrawDebugTrace::ForOneFrame;
+	FPredictProjectilePathResult PredictProjectilePathResult;
+	UGameplayStatics::PredictProjectilePath(this, PredictProjectilePathParams, PredictProjectilePathResult);
+	
 	if (PrimaryPC && PrimaryPC->IsLocalPlayerController())
 	{
-		SetActorLocation(GetTargetPoint());
+		SetActorLocation(PredictProjectilePathResult.HitResult.ImpactPoint);
+		//SetActorLocation(GetTargetPoint());
 	}
 }
 
