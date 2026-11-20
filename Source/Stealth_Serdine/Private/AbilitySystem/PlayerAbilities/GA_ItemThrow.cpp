@@ -27,10 +27,10 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
                                     const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, ThrowMontage);
-	PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
 	
 	PlayMontageAndWait->ReadyForActivation();
 	
@@ -79,7 +79,8 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		{
 			//ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
 			FVector TargetActorLocation = FVector(TargetActor->GetTargetLocation().X, TargetActor->GetTargetLocation().Y, TargetActor->GetTargetLocation().Z * 2);
-			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation);
+			FRotator ViewRotation = Owner->GetViewRotation();
+			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation, ViewRotation);
 		}
 	}
 	

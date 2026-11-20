@@ -3,6 +3,9 @@
 
 #include "AbilitySystem/PlayerAbilities/Items/ThrowableItem.h"
 
+#include "GameFramework/ProjectileMovementComponent.h"
+#include "Kismet/GameplayStaticsTypes.h"
+
 // Sets default values
 AThrowableItem::AThrowableItem()
 {
@@ -26,6 +29,29 @@ void AThrowableItem::Tick(float DeltaTime)
 
 }
 
+void AThrowableItem::MoveItemToEndLocation()
+{
+}
+
+float AThrowableItem::GetInitialThrowVelocity(FVector StartPoint, FVector EndPoint)
+{
+	float DeltaX = (EndPoint.X - StartPoint.X);
+	float DeltaZ = (EndPoint.Z - StartPoint.Z);
+	float InitialThrowVelocity = FMath::Sqrt((GetWorld()->GetGravityZ()*(DeltaX))/
+		(2*FMath::Square(FMath::Cos(ViewRotationPitch))*(DeltaX)*FMath::Tan(ViewRotationPitch)-DeltaZ));
+	
+	return InitialThrowVelocity;
+}
+
+float AThrowableItem::CalculateZLocationInTrajectory()
+{
+	float CurrentDeltaX = (GetActorLocation().X - StartPosition.X);
+	float CurrentZPosition = StartPosition.Z + (CurrentDeltaX*FMath::Tan(ViewRotationPitch))-
+		((GetWorld()->GetGravityZ()*FMath::Square(CurrentDeltaX))/
+			2*FMath::Square(GetInitialThrowVelocity(StartPosition, EndPosition))*FMath::Square(FMath::Cos(ViewRotationPitch)));
+	return CurrentZPosition;
+}
+
 //Change this to be an Interpolation of Movement Based on the Player's position and the End Location
 void AThrowableItem::ApplyThrowImpulse(FVector CharacterForward, FVector CharacterRightVector)
 {
@@ -40,8 +66,12 @@ void AThrowableItem::ApplyThrowImpulse(FVector CharacterForward, FVector Charact
 	UE_LOG(LogTemp, Warning, TEXT("ItemThrown"));
 }
 
-void AThrowableItem::MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint)
+void AThrowableItem::MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint, FRotator ViewRotation)
 {
-	this->SetActorLocation(EndPoint);
+	//this->SetActorLocation(EndPoint);
+	EndPosition = EndPoint;
+	StartPosition = StartPoint;
+	ViewRotationPitch = ViewRotation.Pitch;
+	GetWorld()->GetTimerManager().SetTimer(ThrowTimerHandle, this, &AThrowableItem::MoveItemToEndLocation, 1.0f, true);
 }
 
