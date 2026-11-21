@@ -5,6 +5,7 @@
 
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
 
 // Sets default values
 AThrowableItem::AThrowableItem()
@@ -29,10 +30,6 @@ void AThrowableItem::Tick(float DeltaTime)
 
 }
 
-void AThrowableItem::MoveItemToEndLocation()
-{
-}
-
 float AThrowableItem::GetInitialThrowVelocity(FVector StartPoint, FVector EndPoint)
 {
 	/*float DeltaX = (EndPoint.X - StartPoint.X);
@@ -41,6 +38,7 @@ float AThrowableItem::GetInitialThrowVelocity(FVector StartPoint, FVector EndPoi
 		(2*FMath::Square(FMath::Cos(ViewRotationPitch))*(DeltaX)*FMath::Tan(ViewRotationPitch)-DeltaZ));
 	
 	return InitialThrowVelocity;*/
+	
 	return 0;
 }
 
@@ -54,29 +52,19 @@ float AThrowableItem::CalculateZLocationInTrajectory()
 	return 0;
 }
 
-//Change this to be an Interpolation of Movement Based on the Player's position and the End Location
-void AThrowableItem::ApplyThrowImpulse(FVector CharacterForward, FVector CharacterRightVector)
+void AThrowableItem::MoveThrownItemThroughTrajectory(FPredictProjectilePathParams PredictProjectilePathParams,
+	FPredictProjectilePathResult PredictProjectilePathResult)
 {
-	FVector ImpulseDirection = CharacterRightVector.RotateAngleAxis(20.0f, CharacterForward);
+	FVector StartPoint = PredictProjectilePathParams.StartLocation;
+	FVector EndPoint = PredictProjectilePathResult.HitResult.ImpactPoint;
+	float LaunchSpeed =  PredictProjectilePathParams.LaunchVelocity.Length();
 	
-	float RandomRotation = FMath::RandRange(-ThrowRotationVariants, ThrowRotationVariants);
+	FVector OutVelocity{};
 	
-	ImpulseDirection = ImpulseDirection.RotateAngleAxis(RandomRotation, FVector::UpVector);
+	UGameplayStatics::SuggestProjectileVelocity(UGameplayStatics::FSuggestProjectileVelocityParameters(this, StartPoint, EndPoint, LaunchSpeed),
+		OutVelocity);
 	
-	ItemMeshComponent->AddImpulse(ImpulseDirection * (ThrowImpulseStrength * 2));
-	
-	UE_LOG(LogTemp, Warning, TEXT("ItemThrown"));
-}
-
-void AThrowableItem::MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint, float ThrowSpeed, TArray<AActor*> ActorsToIgnore)
-{
-	//this->SetActorLocation(EndPoint);
-	EndPosition = EndPoint;
-	StartPosition = StartPoint;
-	FVector TossVelocity{};
-	UGameplayStatics::SuggestProjectileVelocity(this, TossVelocity, StartPoint, EndPoint, ThrowSpeed,
-		false, 10, false, ESuggestProjVelocityTraceOption::TraceFullPath, FCollisionResponseParams::DefaultResponseParam, ActorsToIgnore, true, false );
-	UE_LOG(LogTemp, Warning, TEXT("The Toss Velocity is: %s"), *TossVelocity.ToString());
-	ItemMeshComponent->AddImpulse(TossVelocity);
+	UE_LOG(LogTemp, Warning, TEXT("OutVelocity is %s"), *OutVelocity.ToString());
+	ItemMeshComponent->AddImpulse(OutVelocity);
 }
 

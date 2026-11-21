@@ -67,10 +67,8 @@ void ATA_ItemGroundPick::SetTargetAreaRadius(float NewTargetAreaRadius)
 	DecalComponent->DecalSize = FVector{TargetAreaRadius};
 }
 
-void ATA_ItemGroundPick::Tick(float DeltaSeconds)
+struct FPredictProjectilePathParams ATA_ItemGroundPick::GetPredictProjectilePathParams() const
 {
-	Super::Tick(DeltaSeconds);
-	
 	AActor* AbilityOwner = OwningAbility->GetAvatarActorFromActorInfo();
 	ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(AbilityOwner);
 	FPredictProjectilePathParams PredictProjectilePathParams;
@@ -79,13 +77,25 @@ void ATA_ItemGroundPick::Tick(float DeltaSeconds)
 	PredictProjectilePathParams.StartLocation = StartPosition;
 	PredictProjectilePathParams.LaunchVelocity = Player->GetLookFwdDirection() * ThrowImpulseSpeed;
 	PredictProjectilePathParams.bTraceWithCollision = true;
-	PredictProjectilePathParams.DrawDebugType = EDrawDebugTrace::ForOneFrame;
+	if (bShouldDrawDebug){PredictProjectilePathParams.DrawDebugType = EDrawDebugTrace::ForOneFrame;}
+	
+	return PredictProjectilePathParams;
+}
+
+FPredictProjectilePathResult ATA_ItemGroundPick::GetPredictProjectilePathResults() const
+{
 	FPredictProjectilePathResult PredictProjectilePathResult;
-	UGameplayStatics::PredictProjectilePath(this, PredictProjectilePathParams, PredictProjectilePathResult);
+	UGameplayStatics::PredictProjectilePath(this, GetPredictProjectilePathParams(), PredictProjectilePathResult);
+	return PredictProjectilePathResult;
+}
+
+void ATA_ItemGroundPick::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
 	
 	if (PrimaryPC && PrimaryPC->IsLocalPlayerController())
 	{
-		SetActorLocation(PredictProjectilePathResult.HitResult.ImpactPoint);
+		SetActorLocation(GetTargetPoint());
 		//SetActorLocation(GetTargetPoint());
 	}
 }
@@ -94,27 +104,5 @@ FVector ATA_ItemGroundPick::GetTargetPoint() const
 {
 	if (!PrimaryPC || !PrimaryPC->IsLocalPlayerController()){return GetActorLocation();}
 	
-	FVector ViewLocation;
-	FRotator ViewRotation;
-	
-	PrimaryPC->GetPlayerViewPoint(ViewLocation, ViewRotation);
-	
-	FVector TraceEnd = ViewLocation + ViewRotation.Vector() * TargetTraceRange;
-	FHitResult TraceResult;
-	if (!GetWorld()->LineTraceSingleByChannel(TraceResult, ViewLocation, TraceEnd, ECC_TARGET))
-	{
-		GetWorld()->LineTraceSingleByChannel(TraceResult, TraceEnd, TraceEnd + FVector::DownVector * TNumericLimits<float>::Max(), ECC_TARGET);
-	}
-	
-	if (!TraceResult.bBlockingHit)
-	{
-		return GetActorLocation();
-	}
-	
-	if (bShouldDrawDebug)
-	{
-		DrawDebugSphere(GetWorld(), TraceResult.ImpactPoint, TargetAreaRadius, 32, FColor::Blue);
-	}
-	return TraceResult.ImpactPoint;
-	
+	return GetPredictProjectilePathResults().HitResult.ImpactPoint;
 }
