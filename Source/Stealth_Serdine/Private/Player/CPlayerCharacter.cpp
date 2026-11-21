@@ -4,27 +4,47 @@
 #include "Player/CPlayerCharacter.h"
 
 #include "AbilitySystemComponent.h"
+#include "CPlayerCameraManager.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "AbilitySystem/CAbilitySystemComponent.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
 
 ACPlayerCharacter::ACPlayerCharacter()
 {
+	// Create a first person mesh component for the owning player.
+	FirstPersonMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FirstPersonMesh"));
+	check(FirstPersonMeshComponent != nullptr);
+ 
+	// Attach the FirstPerson mesh to the Skeletal Mesh
+	FirstPersonMeshComponent->SetupAttachment(GetMesh());
+	FirstPersonMeshComponent->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+	FirstPersonMeshComponent->SetCollisionProfileName(FName("NoCollision"));
+	
+	GetMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::WorldSpaceRepresentation;
+
+	GetCharacterMovement()->bOrientRotationToMovement = false;
+	GetCharacterMovement()->RotationRate = FRotator(720.f);
+	
+	ViewCam = CreateDefaultSubobject<UCameraComponent>("View Cam");
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>("Camera Boom");
 	CameraBoom->ProbeChannel = ECC_CAMERA_BOOM;
-	CameraBoom->SetupAttachment(GetRootComponent());
-
-	ViewCam = CreateDefaultSubobject<UCameraComponent>("View Cam");
-	ViewCam->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
-
+	CameraBoom->SetupAttachment(FirstPersonMeshComponent, FName("head"));
+	
 	CameraBoom->bUsePawnControlRotation = true;
-	bUseControllerRotationYaw = false;
-
-	GetCharacterMovement()->bOrientRotationToMovement = true;
-	GetCharacterMovement()->RotationRate = FRotator(720.f);
+	bUseControllerRotationYaw = true;
+	ViewCam->SetupAttachment(CameraBoom);
+	CameraBoom->SetRelativeLocationAndRotation(FirstPersonCameraOffset, FRotator(0.0f, 90.0f, -90.0f));
+	ViewCam->bEnableFirstPersonFieldOfView = true;
+	ViewCam->bEnableFirstPersonScale = true;
+	ViewCam->FirstPersonFieldOfView = FirstPersonFieldOfView;
+	ViewCam->FirstPersonScale = FirstPersonScale;
+	
+	HeldWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldWeaponMesh"));
+	HeldWeaponMesh->SetupAttachment(FirstPersonMeshComponent, FName("hand_r"));
 }
 
 void ACPlayerCharacter::PawnClientRestart()
@@ -38,6 +58,11 @@ void ACPlayerCharacter::PawnClientRestart()
 	}
 	
 	CachedWalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	FirstPersonMeshComponent->SetOnlyOwnerSee(true);
+	GetMesh()->SetOwnerNoSee(true);
+	// Make the 3rd-person mesh cast a shadow
+	GetMesh()->CastShadow = true;
+	GetMesh()->bCastHiddenShadow = true;
 }
 
 void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) 
@@ -51,6 +76,11 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
 			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleAbilityInputAction, InputActionPair.Key);
+		}
+		
+		for (const TPair<EWeaponSlot, UInputAction*>& InputActionPair : WeaponSlotSelectionInputActions)
+		{
+			EnhancedInputComponent->BindAction(InputActionPair.Value, ETriggerEvent::Started, this, &ACPlayerCharacter::HandleWeaponSlotInputAction, InputActionPair.Key);
 		}
 	}
 }
@@ -150,4 +180,21 @@ void ACPlayerCharacter::OnCrouchStateChanged(bool bIsCrouching)
 {
 	GetCharacterMovement()->bWantsToCrouch = bIsCrouching;
 	GetCharacterMovement()->Crouch();
+}
+
+void ACPlayerCharacter::HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue,
+	EWeaponSlot SlotID)
+{
+	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
+	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
+	GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
+	
+	if (SlotID == EWeaponSlot::Slot1)
+	{
+		HeldWeaponMesh->SetStaticMesh(MeleeWeapon);
+	}
+	if (SlotID == EWeaponSlot::Slot2)
+	{
+		HeldWeaponMesh->SetStaticMesh(RangeWeapon);
+	}
 }

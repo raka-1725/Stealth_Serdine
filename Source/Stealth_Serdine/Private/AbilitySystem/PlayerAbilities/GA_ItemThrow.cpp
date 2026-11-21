@@ -9,11 +9,17 @@
 #include "AbilitySystem/PlayerAbilities/TA_ItemGroundPick.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitTargetData.h"
+#include "Abilities/Tasks/AbilityTask_WaitConfirm.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "Items/ThrowableItem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
+#include "Player/CPlayerCharacter.h"
 
 UGA_ItemThrow::UGA_ItemThrow()
 {
-	ActivationOwnedTags.AddTag(TAG_ABILITY_AIM);
+	ActivationOwnedTags.AddTag(TAG_ABILITY_AIM_THROW);
+	ActivationRequiredTags.AddTag(TAG_ABILITY_WEAPONHELDTYPE_MELEE);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_SPRINT);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CRAWL);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CROUCH);
@@ -23,20 +29,18 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
                                     const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, ThrowMontage);
-	PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
-	PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
+	//PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_ItemThrow::K2_EndAbility);
 	
 	PlayMontageAndWait->ReadyForActivation();
 	
 	UAbilityTask_WaitTargetData* WaitTargetData = UAbilityTask_WaitTargetData::WaitTargetData(this, NAME_None, EGameplayTargetingConfirmation::UserConfirmed, TargetActorClass);
-	
 	WaitTargetData->ValidData.AddDynamic(this, &UGA_ItemThrow::TargetConfirmed);
 	WaitTargetData->Cancelled.AddDynamic(this, &UGA_ItemThrow::TargetCancelled);
 	WaitTargetData->ReadyForActivation();
 	
-	AGameplayAbilityTargetActor* TargetActor = nullptr;
 	WaitTargetData->BeginSpawningActor(this, TargetActorClass, TargetActor);
 	// You configure it here
 	ATA_ItemGroundPick* GroundPickActor = Cast<ATA_ItemGroundPick>(TargetActor);
@@ -46,6 +50,7 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 		GroundPickActor->SetTargetTraceRange((TargetTraceRange));
 		GroundPickActor->AddTargetTeamAttitude(ETeamAttitude::Hostile);
 		GroundPickActor->SetShouldDrawDebug(bShouldDrawDebug);
+		GroundPickActor->SetThrowImpulseSpeed(ThrowSpeed);
 	}
 	
 	WaitTargetData->FinishSpawningActor(this, TargetActor);
@@ -53,23 +58,34 @@ void UGA_ItemThrow::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 
 void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& TargetDataHandle)
 {
-	UE_LOG(LogTemp, Warning, TEXT("TargetConfirmed"));
-	for (AActor* TargetActor : UAbilitySystemBlueprintLibrary::GetAllActorsFromTargetData(TargetDataHandle))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Found Target: %s"), *(TargetActor->GetName()));
-	}
 	
 	if (K2_CommitAbility())
 	{
 		FGameplayCueParameters BlastingGameplayCueParameters;
 		BlastingGameplayCueParameters.EffectContext = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
-		BlastingGameplayCueParameters.EffectContext.AddHitResult(UAbilitySystemBlueprintLibrary::GetHitResultFromTargetData(TargetDataHandle,1));
 		
 		for (const FGameplayTag& GameplayCueTag : ThrowingCueGameplayTags)
 		{
 			GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(GameplayCueTag, BlastingGameplayCueParameters);
 		}
+		UE_LOG(LogTemp, Warning, TEXT("TargetConfirmed"));
 		
+		FActorSpawnParameters SpawnParams;
+		ACPlayerCharacter* Owner = GetActorForParameters();
+		SpawnParams.Owner = Owner;
+		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 50.0f);
+		FRotator SpawnRotation = TargetActor->GetActorRotation();
+		TArray<AActor*> ActorsToIgnore;
+		ActorsToIgnore.Add(Owner);
+		
+		AThrowableItem* ItemThrown = GetWorld()->SpawnActor<AThrowableItem>(InstantiatedActor, SpawnLocation, SpawnRotation, SpawnParams);
+		
+		if (ItemThrown)
+		{
+			//ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
+			FVector TargetActorLocation = FVector(TargetActor->GetTargetLocation().X, TargetActor->GetTargetLocation().Y, TargetActor->GetTargetLocation().Z * 2);
+			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation, ThrowSpeed, ActorsToIgnore);
+		}
 	}
 	
 	K2_EndAbility();
@@ -79,4 +95,11 @@ void UGA_ItemThrow::TargetCancelled(const FGameplayAbilityTargetDataHandle& Targ
 {
 	UE_LOG(LogTemp, Warning, TEXT("TargetCancelled"));
 	K2_EndAbility();
+}
+
+ACPlayerCharacter* UGA_ItemThrow::GetActorForParameters()
+{
+	AActor* Owner = GetActorInfo().OwnerActor.Get();
+	ACPlayerCharacter* PlayerCharacter = Cast<ACPlayerCharacter>(Owner);
+	return PlayerCharacter;
 }

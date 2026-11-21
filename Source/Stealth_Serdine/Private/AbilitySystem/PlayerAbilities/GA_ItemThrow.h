@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystem/CGameplayAbility.h"
+#include "Items/ThrowableItem.h"
 #include "GA_ItemThrow.generated.h"
 
+class ACPlayerCharacter;
 /**
  * 
  */
@@ -39,8 +41,23 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category="Targeting")
 	float StunDuration = 3.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Targeting")
+	float ThrowSpeed = 200.0f;
+	
 	UFUNCTION()
 	void TargetConfirmed(const FGameplayAbilityTargetDataHandle& TargetDataHandle);
 	UFUNCTION()
 	void TargetCancelled(const FGameplayAbilityTargetDataHandle& TargetDataHandle);
+	
+	ACPlayerCharacter* GetActorForParameters();
+	
+	UPROPERTY()
+	class AGameplayAbilityTargetActor* TargetActor = nullptr;
+	
+	/////////////////////////////////////////////////////////////
+	///                     Item Thrown                       ///
+	////////////////////////////////////////////////////////////
+	
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess=true), Category="Thrown Actor")
+	TSubclassOf<AThrowableItem> InstantiatedActor;
 };

@@ -5,7 +5,9 @@
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "AbilitySystem/CAttributeSet.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Stealth_Serdine/Stealth_Serdine.h"
 
 // Sets default values
 ACCharacter::ACCharacter()
@@ -15,6 +17,11 @@ ACCharacter::ACCharacter()
 	
 	AbilitySystemComponent = CreateDefaultSubobject<UCAbilitySystemComponent>("AbilitySystemComponent");
 	CAttributeSet = CreateDefaultSubobject<UCAttributeSet>("CAttributeSet");
+	
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_CAMERA_BOOM, ECR_Ignore);
+    	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_TARGET, ECR_Ignore);
+    	GetMesh()->SetCollisionResponseToChannel(ECC_CAMERA_BOOM, ECR_Ignore);
+    	GetMesh()->SetCollisionResponseToChannel(ECC_TARGET, ECR_Ignore);
 
 }
 
@@ -53,7 +60,8 @@ void ACCharacter::BindGASDelegates()
 	
 	bGASDelegateBound = true;
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_DEAD).AddUObject(this, &ACCharacter::DeathTagUpdated);
-	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_AIM).AddUObject(this, &ACCharacter::AimTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_AIM_THROW).AddUObject(this, &ACCharacter::AimTagUpdated);
+	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_AIM_GUN).AddUObject(this, &ACCharacter::AimTagUpdated);
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_STAT_STUN).AddUObject(this, &ACCharacter::StunTagUpdated);
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_CROUCH).AddUObject(this, &ACCharacter::CrouchTagUpdated);
 	AbilitySystemComponent->RegisterGameplayTagEvent(TAG_ABILITY_CRAWL).AddUObject(this, &ACCharacter::CrawlTagUpdated);
@@ -90,8 +98,8 @@ void ACCharacter::CrawlTagUpdated(FGameplayTag Tag, int32 Count)
 
 void ACCharacter::SetIsAiming(bool bIsAiming)
 {
-	bUseControllerRotationYaw = bIsAiming;
-	GetCharacterMovement()->bOrientRotationToMovement = !bIsAiming;
+	//bUseControllerRotationYaw = bIsAiming;
+	//GetCharacterMovement()->bOrientRotationToMovement = !bIsAiming;
 	OnAimStatChanged(bIsAiming);
 }
 

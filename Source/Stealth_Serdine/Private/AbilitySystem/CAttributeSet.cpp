@@ -16,6 +16,10 @@ void UCAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, flo
 	{
 		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxAmmo());
 	}
+	if (Attribute == GetPipesHeldAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxPipes());
+	}
 }
 
 void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
@@ -27,5 +31,9 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 	if (Data.EvaluatedData.Attribute == GetAmmoAttribute())
 	{
 		SetAmmo(FMath::Clamp(GetAmmo(), 0, GetMaxAmmo()));
+	}
+	if (Data.EvaluatedData.Attribute == GetPipesHeldAttribute())
+	{
+		SetPipesHeld(FMath::Clamp(GetPipesHeld(), 0, GetMaxPipes()));
 	}
 }
