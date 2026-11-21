@@ -53,6 +53,7 @@ void ACAIController::OnPossess(APawn* NewPawn)
 	SetGenericTeamId(FGenericTeamId(TeamID));
 	PerceptionComponent->RequestStimuliListenerUpdate();
 	
+	StateTreeComponent->StartLogic();
 }
 
 void ACAIController::BeginPlay()
@@ -62,6 +63,7 @@ void ACAIController::BeginPlay()
 	PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &ACAIController::TargetPerceptionUpdated);
 	PerceptionComponent->OnTargetPerceptionForgotten.AddDynamic(this, &ACAIController::TargetForgotten);
 	PerceptionComponent->RequestStimuliListenerUpdate();
+	
 }
 
 
@@ -119,6 +121,8 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 		}
 		
 	}
+	
+	UE_LOG(LogTemp, Warning, TEXT("Target detected : %s"),*GetNameSafe(Actor));
 
 }
 
