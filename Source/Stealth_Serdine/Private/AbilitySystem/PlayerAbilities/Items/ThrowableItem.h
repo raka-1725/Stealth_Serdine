@@ -51,12 +51,14 @@ private:
 	
 	UFUNCTION()
 	float CalculateZLocationInTrajectory();
+	
+	float DisappearTimer = 5.0f;
 
 	
 public:
 
 	//This should be interpolated and made movement into an Arc.
 	UFUNCTION()
-	void MoveThrownItemThroughTrajectory(FPredictProjectilePathParams PredictProjectilePathParams, FPredictProjectilePathResult PredictProjectilePathResult);
-
+	void MoveThrownItemThroughTrajectory(FPredictProjectilePathParams PredictProjectilePathParams, 
+		FPredictProjectilePathResult PredictProjectilePathResult, FVector EndPoint, bool bShouldDebug);
 };

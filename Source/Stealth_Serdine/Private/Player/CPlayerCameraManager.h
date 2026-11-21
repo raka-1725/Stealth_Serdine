@@ -13,4 +13,7 @@ UCLASS()
 class ACPlayerCameraManager : public APlayerCameraManager
 {
 	GENERATED_BODY()
+	
+public:
+	void SetViewPitchLimits(float Max, float Min);
 };

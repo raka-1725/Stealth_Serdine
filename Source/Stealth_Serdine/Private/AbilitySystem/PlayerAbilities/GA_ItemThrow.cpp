@@ -73,7 +73,7 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		FActorSpawnParameters SpawnParams;
 		ACPlayerCharacter* Owner = GetActorForParameters();
 		SpawnParams.Owner = Owner;
-		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 50.0f);
+		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 20.0f);
 		FRotator SpawnRotation = TargetActor->GetActorRotation();
 		
 		AThrowableItem* ItemThrown = GetWorld()->SpawnActor<AThrowableItem>(InstantiatedActor, SpawnLocation, SpawnRotation, SpawnParams);
@@ -84,7 +84,7 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 			ATA_ItemGroundPick* SpecificTargetActor = Cast<ATA_ItemGroundPick>(TargetActor);
 			
 			ItemThrown->MoveThrownItemThroughTrajectory(SpecificTargetActor->GetPredictProjectilePathParams(),
-				SpecificTargetActor->GetPredictProjectilePathResults());
+				SpecificTargetActor->GetPredictProjectilePathResults(), TargetActor->GetActorLocation(), bShouldDrawDebug);
 		}
 	}
 	

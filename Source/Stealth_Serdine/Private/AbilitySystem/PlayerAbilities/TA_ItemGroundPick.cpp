@@ -73,7 +73,7 @@ struct FPredictProjectilePathParams ATA_ItemGroundPick::GetPredictProjectilePath
 	ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(AbilityOwner);
 	FPredictProjectilePathParams PredictProjectilePathParams;
 	PredictProjectilePathParams.ActorsToIgnore.Add(AbilityOwner);
-	FVector StartPosition = FVector(AbilityOwner->GetActorLocation().X, AbilityOwner->GetActorLocation().Y, AbilityOwner->GetActorLocation().Z + 50.0f);
+	FVector StartPosition = FVector(AbilityOwner->GetActorLocation().X, AbilityOwner->GetActorLocation().Y, AbilityOwner->GetActorLocation().Z);
 	PredictProjectilePathParams.StartLocation = StartPosition;
 	PredictProjectilePathParams.LaunchVelocity = Player->GetLookFwdDirection() * ThrowImpulseSpeed;
 	PredictProjectilePathParams.bTraceWithCollision = true;

@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
 
 ACPlayerCharacter::ACPlayerCharacter()
@@ -85,8 +86,15 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	}
 }
 
+void ACPlayerCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	PlayerCameraManager = Cast<ACPlayerCameraManager>(UGameplayStatics::GetPlayerCameraManager(this,0));
+	PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
+}
+
 void ACPlayerCharacter::HandleAbilityInputAction(const struct FInputActionValue& InputActionValue,
-	ECAbilityInputID InputID)
+                                                 ECAbilityInputID InputID)
 {
 	bool bPressed = InputActionValue.Get<bool>();
 	
@@ -158,7 +166,16 @@ void ACPlayerCharacter::OnAimStatChanged(bool bNewIsAiming)
 
 void ACPlayerCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
-	LerpCameraToLocalOffsetLocation(bIsCrawling ? CameraCrawlLocationOffset : FVector::ZeroVector);
+	if (bIsCrawling)
+	{
+		LerpCameraToLocalOffsetLocation(CameraCrawlLocationOffset);
+		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, -10);
+	}
+	else
+	{
+		LerpCameraToLocalOffsetLocation(FVector::ZeroVector);
+		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
+	}
 	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
 	GetCharacterMovement()->Crouch();
 }

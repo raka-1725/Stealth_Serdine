@@ -27,12 +27,20 @@ void AThrowableItem::BeginPlay()
 void AThrowableItem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	DisappearTimer -= DeltaTime;
+	
+	if (DisappearTimer <= 0.0f)
+	{
+		this->Destroy();
+	}
 
 }
 
 float AThrowableItem::GetInitialThrowVelocity(FVector StartPoint, FVector EndPoint)
 {
-	/*float DeltaX = (EndPoint.X - StartPoint.X);
+	/*float ViewRotationPitch = LookRotation.Pitch;
+	float DeltaX = (EndPoint.X - StartPoint.X);
 	float DeltaZ = (EndPoint.Z - StartPoint.Z);
 	float InitialThrowVelocity = FMath::Sqrt((GetWorld()->GetGravityZ()*(DeltaX))/
 		(2*FMath::Square(FMath::Cos(ViewRotationPitch))*(DeltaX)*FMath::Tan(ViewRotationPitch)-DeltaZ));
@@ -44,7 +52,8 @@ float AThrowableItem::GetInitialThrowVelocity(FVector StartPoint, FVector EndPoi
 
 float AThrowableItem::CalculateZLocationInTrajectory()
 {
-	/*float CurrentDeltaX = (GetActorLocation().X - StartPosition.X);
+	/*float ViewRotationPitch = LookRotation.Pitch;
+	float CurrentDeltaX = (GetActorLocation().X - StartPosition.X);
 	float CurrentZPosition = StartPosition.Z + (CurrentDeltaX*FMath::Tan(ViewRotationPitch))-
 		((GetWorld()->GetGravityZ()*FMath::Square(CurrentDeltaX))/
 			2*FMath::Square(GetInitialThrowVelocity(StartPosition, EndPosition))*FMath::Square(FMath::Cos(ViewRotationPitch)));
@@ -53,18 +62,34 @@ float AThrowableItem::CalculateZLocationInTrajectory()
 }
 
 void AThrowableItem::MoveThrownItemThroughTrajectory(FPredictProjectilePathParams PredictProjectilePathParams,
-	FPredictProjectilePathResult PredictProjectilePathResult)
+	FPredictProjectilePathResult PredictProjectilePathResult, FVector EndPoint, bool bShouldDebug)
 {
 	FVector StartPoint = PredictProjectilePathParams.StartLocation;
-	FVector EndPoint = PredictProjectilePathResult.HitResult.ImpactPoint;
 	float LaunchSpeed =  PredictProjectilePathParams.LaunchVelocity.Length();
+	
+	
+	const UObject* WorldContextObject = this;
+	FVector Start = StartPoint;
+	FVector End = FVector(EndPoint.X, EndPoint.Y, EndPoint.Z + 20.0f);
+	float TossSpeed = LaunchSpeed;
+	bool bFavorHighArc = false;
+	float CollisionRadius = 0.f;
+	float OverrideGravityZ = 0;
+	ESuggestProjVelocityTraceOption::Type TraceOption = ESuggestProjVelocityTraceOption::TraceFullPath;
+	FCollisionResponseParams ResponseParam = FCollisionResponseParams::DefaultResponseParam;
+	bool bDrawDebug = bShouldDebug;
+	bool bAcceptClosestOnNoSolutions = false;
 	
 	FVector OutVelocity{};
 	
-	UGameplayStatics::SuggestProjectileVelocity(UGameplayStatics::FSuggestProjectileVelocityParameters(this, StartPoint, EndPoint, LaunchSpeed),
-		OutVelocity);
+	UGameplayStatics::SuggestProjectileVelocity(this, OutVelocity, Start, End, TossSpeed, bFavorHighArc,
+		CollisionRadius, OverrideGravityZ, TraceOption, ResponseParam, PredictProjectilePathParams.ActorsToIgnore, bDrawDebug, bAcceptClosestOnNoSolutions);
 	
-	UE_LOG(LogTemp, Warning, TEXT("OutVelocity is %s"), *OutVelocity.ToString());
-	ItemMeshComponent->AddImpulse(OutVelocity);
+	/*UE_LOG(LogTemp, Warning, TEXT("Launch Speed is %f"), LaunchSpeed);
+	UE_LOG(LogTemp, Warning, TEXT("The suggested Projectile trajectory was %s"), bSucess ? TEXT("true") : TEXT("false") );
+	UE_LOG(LogTemp, Warning, TEXT("Start is %s"), *StartPoint.ToString());
+	UE_LOG(LogTemp, Warning, TEXT("End is %s"), *EndPoint.ToString());
+	UE_LOG(LogTemp, Warning, TEXT("OutVelocity is %s"), *OutVelocity.ToString());*/
+	ItemMeshComponent->AddImpulse(OutVelocity, NAME_None, true);
 }
 
