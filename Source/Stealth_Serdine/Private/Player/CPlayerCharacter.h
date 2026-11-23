@@ -69,6 +69,8 @@ private:
 	class UInputAction* LookInputAction;
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	class UInputAction* MoveInputAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	class UInputAction* ChangeActiveEquipped;
 	
 	void HandleAbilityInputAction(const struct FInputActionValue& InputActionValue, ECAbilityInputID InputID);
 
@@ -143,8 +145,18 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "WeaponSlot")
 	FGameplayTagContainer SlotTags;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "WeaponSlot")
+	EWeaponSlot CurrentWeaponSlot;
+	
 	void HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue, EWeaponSlot SlotID);
 	
+	void ChangeCurrentSlotHeldWithButtons(const struct FInputActionValue& InputActionValue);
+	
+	UFUNCTION()
+	void SetCurrentWeaponSlot(EWeaponSlot SlotID);
+	
+	
+	//Change this to be an actor held
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	TObjectPtr<class UStaticMeshComponent> HeldWeaponMesh;
 	UPROPERTY(EditDefaultsOnly, Category= "Weapon")

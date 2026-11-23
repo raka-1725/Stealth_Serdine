@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
+#include "DSP/AudioDebuggingUtilities.h"
 #include "Kismet/GameplayStatics.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
 
@@ -73,6 +74,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		EnhancedInputComponent->BindAction(JumpInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::Jump);
 		EnhancedInputComponent->BindAction(LookInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleLookInput);
 		EnhancedInputComponent->BindAction(MoveInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleMoveInput);
+		EnhancedInputComponent->BindAction(ChangeActiveEquipped, ETriggerEvent::Started, this, &ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons);
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
@@ -202,16 +204,74 @@ void ACPlayerCharacter::OnCrouchStateChanged(bool bIsCrouching)
 void ACPlayerCharacter::HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue,
 	EWeaponSlot SlotID)
 {
+	CurrentWeaponSlot = SlotID;
+	SetCurrentWeaponSlot(CurrentWeaponSlot);
+}
+
+void ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons(const struct FInputActionValue& InputActionValue)
+{
+	int32 MoveDirection = InputActionValue.GetMagnitude();
+	const UEnum* EnumPtr = StaticEnum<EWeaponSlot>();
+	const int32 Count = EnumPtr->NumEnums() - 1;
+	UE_LOG(LogTemp, Warning, TEXT("Move Direction value is: %d"), MoveDirection);
+	
+	uint8 Next = FMath::Clamp((static_cast<uint8>(CurrentWeaponSlot) + MoveDirection) % Count, 0, Count);
+	if (Next <= 0){Next = Count;}
+	
+	CurrentWeaponSlot = static_cast<EWeaponSlot>(Next);
+	UE_LOG(LogTemp, Warning, TEXT("Current Weapon Slot is: %hhd"), CurrentWeaponSlot)
+	SetCurrentWeaponSlot(CurrentWeaponSlot);
+}
+
+void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
+{
 	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
 	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
-	GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
-	
-	if (SlotID == EWeaponSlot::Slot1)
+	if (TagEffectContextHandle.IsValid())
 	{
-		HeldWeaponMesh->SetStaticMesh(MeleeWeapon);
+		if (WeaponSlotTagEffects.Find(SlotID))
+		{
+			GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
+		}
 	}
-	if (SlotID == EWeaponSlot::Slot2)
+	CurrentWeaponSlot = SlotID;
+	switch (SlotID)
 	{
+	case EWeaponSlot::None:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot1:
+		HeldWeaponMesh->SetStaticMesh(MeleeWeapon);
+		break;
+	case EWeaponSlot::Slot2:
 		HeldWeaponMesh->SetStaticMesh(RangeWeapon);
+		break;
+	case  EWeaponSlot::Slot3:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot4:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot5:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot6:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot7:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot8:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot9:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	case EWeaponSlot::Slot0:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
+	default:
+		HeldWeaponMesh->SetStaticMesh(nullptr);
+		break;
 	}
 }
