@@ -6,7 +6,6 @@
 #include "StateTreeTaskBase.h"
 #include "CAIController.h"
 #include "CAIStateTreeHelper.h"
-#include "CAIStateTreeHelper.h"
 #include "STT_AIPatrol.generated.h"
 
 
@@ -23,16 +22,28 @@ struct FAIPatrolInstanceData
 
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float AcceptanceRadius = 100.0f;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	int32 LookAroundCount = 2;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float MinTurnAngle = 60.0f;
 
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float MaxTurnAngle = 180.0f;
+	
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float MinWaitTime = 1.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float MaxWaitTime = 5.0f;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float LookHoldTime = 1.5f;
 
-
-	bool bIsWaiting = false;
-	float WaitRemaining = 0.f;
+	
+	int32 LooksRemaining = 0;
+	float HoldRemaining = 0.f;
 	FVector CurrentDestination = FVector::ZeroVector;
 };
 
@@ -45,14 +56,23 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 	
     virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
     {
-        FInstanceDataType& Data = Context.GetInstanceData(*this);
-        Data.bIsWaiting = false;
-        return StartNextLeg(Data) ? EStateTreeRunStatus::Running : BeginWait(Data);
+		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		if (!StartNextLeg(Data))
+		{
+			Data.LooksRemaining = 1;
+			Data.HoldRemaining = 0.f;
+		}
+		return EStateTreeRunStatus::Running;
     }
+	
 	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
-		if (Data.Controller) { Data.Controller->StopMovement(); }
+		if (Data.Controller)
+		{
+			Data.Controller->StopMovement();
+			Data.Controller->ClearFocus(EAIFocusPriority::Gameplay);
+		}
 	}
 	
 private:
