@@ -7,6 +7,8 @@
 #include "GenericTeamAgentInterface.h"
 #include "TA_ItemGroundPick.generated.h"
 
+
+struct FPredictProjectilePathResult;
 /**
  * 
  */
@@ -14,7 +16,7 @@ UCLASS()
 class ATA_ItemGroundPick : public AGameplayAbilityTargetActor
 {
 	GENERATED_BODY()
-	public:
+public:
 	ATA_ItemGroundPick();
 	virtual void ConfirmTargetingAndContinue() override;
 	void SetTargetAreaRadius(float NewTargetAreaRadius);
@@ -22,6 +24,11 @@ class ATA_ItemGroundPick : public AGameplayAbilityTargetActor
 	void SetShouldDrawDebug(bool bNewShouldDrawDebug) { bShouldDrawDebug = bNewShouldDrawDebug; };
 	void AddTargetTeamAttitude(ETeamAttitude::Type NewTeamAttitude) {TargetTeamAttitutes.Add(NewTeamAttitude); };
 	void SetThrowImpulseSpeed(float NewImpulseSpeed){ThrowImpulseSpeed = NewImpulseSpeed; };
+	
+	UFUNCTION()
+	struct FPredictProjectilePathParams GetPredictProjectilePathParams() const;
+	UFUNCTION()
+	FPredictProjectilePathResult GetPredictProjectilePathResults() const;
 	
 protected:
 	virtual void Tick(float DeltaSeconds) override;

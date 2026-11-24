@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
 #include "ThrowableItem.generated.h"
 
+struct FPredictProjectilePathParams;
 class UProjectileMovementComponent;
 
 UCLASS()
@@ -45,22 +47,18 @@ private:
 	UPROPERTY()
 	FVector StartPosition;
 	
-	UFUNCTION()
-	void MoveItemToEndLocation();
-	
 	float GetInitialThrowVelocity(FVector StartPoint, FVector EndPoint);
 	
 	UFUNCTION()
 	float CalculateZLocationInTrajectory();
+	
+	float DisappearTimer = 5.0f;
 
 	
 public:
-	//The CharacterRightVector is the Forward Vector of the character.
-	UFUNCTION()
-	void ApplyThrowImpulse(FVector CharacterForward, FVector CharacterRightVector);
-	
+
 	//This should be interpolated and made movement into an Arc.
 	UFUNCTION()
-	void MoveThrownItemThroughTrajectory(FVector StartPoint, FVector EndPoint, float ThrowSpeed, TArray<AActor*> ActorsToIgnore);
-
+	void MoveThrownItemThroughTrajectory(FPredictProjectilePathParams PredictProjectilePathParams, 
+		FPredictProjectilePathResult PredictProjectilePathResult, FVector EndPoint, bool bShouldDebug);
 };

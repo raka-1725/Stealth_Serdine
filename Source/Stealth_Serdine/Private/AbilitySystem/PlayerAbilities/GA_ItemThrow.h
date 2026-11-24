@@ -60,4 +60,5 @@ private:
 	
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess=true), Category="Thrown Actor")
 	TSubclassOf<AThrowableItem> InstantiatedActor;
+	
 };

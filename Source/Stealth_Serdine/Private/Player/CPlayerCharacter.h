@@ -37,6 +37,7 @@ public:
 	ACPlayerCharacter();
 	virtual void PawnClientRestart() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void BeginPlay() override;
 	
 private:
 	UPROPERTY(VisibleDefaultsOnly, Category = "Camera")
@@ -117,6 +118,8 @@ private:
 	float CameraPitchUpperLimit = 75.0f;
 	UPROPERTY(EditDefaultsOnly, Category = "Camera")
 	float CameraPitchLowerLimit = -75.0f;
+	UPROPERTY()
+	class ACPlayerCameraManager* PlayerCameraManager;
 	
 	void LerpCameraToLocalOffsetLocation(const FVector& Goal);
 	void TickCameraLocationOffsetLerp(FVector Goal);

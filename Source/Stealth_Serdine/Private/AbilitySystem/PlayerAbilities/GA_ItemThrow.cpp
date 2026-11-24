@@ -73,18 +73,18 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 		FActorSpawnParameters SpawnParams;
 		ACPlayerCharacter* Owner = GetActorForParameters();
 		SpawnParams.Owner = Owner;
-		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 50.0f);
+		FVector SpawnLocation = FVector(Owner->GetActorLocation().X, Owner->GetActorLocation().Y, Owner->GetActorLocation().Z + 20.0f);
 		FRotator SpawnRotation = TargetActor->GetActorRotation();
-		TArray<AActor*> ActorsToIgnore;
-		ActorsToIgnore.Add(Owner);
 		
 		AThrowableItem* ItemThrown = GetWorld()->SpawnActor<AThrowableItem>(InstantiatedActor, SpawnLocation, SpawnRotation, SpawnParams);
 		
 		if (ItemThrown)
 		{
 			//ItemThrown->ApplyThrowImpulse(Owner->GetLookFwdDirection(), Owner->GetRightDirection());
-			FVector TargetActorLocation = FVector(TargetActor->GetTargetLocation().X, TargetActor->GetTargetLocation().Y, TargetActor->GetTargetLocation().Z * 2);
-			ItemThrown->MoveThrownItemThroughTrajectory(SpawnLocation, TargetActorLocation, ThrowSpeed, ActorsToIgnore);
+			ATA_ItemGroundPick* SpecificTargetActor = Cast<ATA_ItemGroundPick>(TargetActor);
+			
+			ItemThrown->MoveThrownItemThroughTrajectory(SpecificTargetActor->GetPredictProjectilePathParams(),
+				SpecificTargetActor->GetPredictProjectilePathResults(), TargetActor->GetActorLocation(), bShouldDrawDebug);
 		}
 	}
 	
