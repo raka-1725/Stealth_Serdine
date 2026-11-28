@@ -16,4 +16,6 @@ class UGA_RangeShoot : public UCGameplayAbility
 	
 	protected:
 	UGA_RangeShoot();
+	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, 
+							 const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 };
