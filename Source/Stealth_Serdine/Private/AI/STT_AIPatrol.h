@@ -45,11 +45,16 @@ struct FAIPatrolInstanceData
 	
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float LookHoldTime = 1.5f;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float TurnSpeed = 90.0f;
 
 	
 	ECAIPatrolPhase Phase = ECAIPatrolPhase::Moving;
 	int32 LooksRemaining = 0;
 	float HoldRemaining = 0.f;
+	bool bTurning = false;
+	float TargetYaw = 0.f;
 	FVector CurrentDestination = FVector::ZeroVector;
 };
 
@@ -88,11 +93,21 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 			//start looking around 
 			Data.Phase = ECAIPatrolPhase::Looking;
 			Data.LooksRemaining = Data.LookAroundCount;
-			Data.HoldRemaining = 0.f;
+			Data.HoldRemaining = 0.0f;
 			return EStateTreeRunStatus::Running;
 		}
 
-		// Looking
+		if (Data.bTurning)
+		{
+			if (TickTurn(Data, DeltaTime))
+			{
+				Data.bTurning = false;
+				Data.HoldRemaining = Data.LookHoldTime;
+			}
+			return EStateTreeRunStatus::Running;
+		}
+
+		// Looking hold
 		Data.HoldRemaining -= DeltaTime;
 		if (Data.HoldRemaining > 0.f)
 		{
@@ -101,14 +116,12 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 
 		if (Data.LooksRemaining > 0)
 		{
-			TurnToRandomDirection(Data);
+			BeginTurn(Data);
 			--Data.LooksRemaining;
-			Data.HoldRemaining = Data.LookHoldTime;
 			return EStateTreeRunStatus::Running;
 		}
 
-		// go to next random
-		AIC->ClearFocus(EAIFocusPriority::Gameplay);
+		// next random point
 		if (!StartNextLeg(Data))
 		{
 			Data.LooksRemaining = 1;
@@ -120,32 +133,47 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		Data.bTurning = false;
 		if (Data.Controller)
 		{
 			Data.Controller->StopMovement();
-			Data.Controller->ClearFocus(EAIFocusPriority::Gameplay);
 		}
 	}
 	
 private:
-	static void TurnToRandomDirection(FInstanceDataType& Data)
+	static void BeginTurn(FInstanceDataType& Data)
 	{
-		ACAIController* AIC = Data.Controller;
-		APawn* Pawn = AIC ? AIC->GetPawn() : nullptr;
+		APawn* Pawn = Data.Controller ? Data.Controller->GetPawn() : nullptr;
 		if (!Pawn) return;
 
 		const float Sign = FMath::RandBool() ? 1.f : -1.f;
 		const float Turn = Sign * FMath::FRandRange(Data.MinTurnAngle, FMath::Max(Data.MinTurnAngle, Data.MaxTurnAngle));
-		const FVector Dir = FRotator(0.f, Pawn->GetActorRotation().Yaw + Turn, 0.f).Vector();
 
-		AIC->SetFocalPoint(Pawn->GetActorLocation() + Dir * 1000.f, EAIFocusPriority::Gameplay);
+		Data.TargetYaw = FRotator::NormalizeAxis(Pawn->GetActorRotation().Yaw + Turn);
+		Data.bTurning = true;
+	}
+
+	//rotate to target
+	static bool TickTurn(FInstanceDataType& Data, float DeltaTime)
+	{
+		ACAIController* AIC = Data.Controller;
+		APawn* Pawn = AIC ? AIC->GetPawn() : nullptr;
+		if (!Pawn) return true;
+
+		const FRotator Current = Pawn->GetActorRotation();
+		const FRotator Target(0.f, Data.TargetYaw, 0.f);
+		const FRotator NewRot = FMath::RInterpConstantTo(Current, Target, DeltaTime, Data.TurnSpeed);
+		
+		AIC->SetControlRotation(NewRot);
+
+		return FMath::Abs(FMath::FindDeltaAngleDegrees(NewRot.Yaw, Data.TargetYaw)) < 1.f;
 	}
 
 	static bool StartNextLeg(FInstanceDataType& Data)
 	{
 		ACAIController* AIC = Data.Controller;
 		if (!AIC || !AIC->GetPawn()) return false;
-		
+
 		const FVector Origin = AIC->GetPawn()->GetActorLocation();
 
 		UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(AIC->GetWorld());
@@ -159,6 +187,7 @@ private:
 		}
 
 		Data.Phase = ECAIPatrolPhase::Moving;
+		Data.bTurning = false;
 		return true;
 	}
 };
