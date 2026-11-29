@@ -13,3 +13,10 @@ UGA_RangeShoot::UGA_RangeShoot()
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CRAWL);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CROUCH);
 }
+
+void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
+	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
+	const FGameplayEventData* TriggerEventData)
+{
+	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+}

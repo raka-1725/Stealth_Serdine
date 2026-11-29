@@ -30,6 +30,15 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Mesh")
 	TObjectPtr<UStaticMeshComponent> ItemMesh;
+	
+public:
+	UPROPERTY(EditDefaultsOnly, Category = "Sound")
+	class USoundBase* AttackSound;
+	UPROPERTY(EditDefaultsOnly, Category = "Sound")
+	class USoundBase* GunEmptySound;
+	UPROPERTY(EditDefaultsOnly, Category = "Sound")
+	TArray<USoundBase*> EnvironmentalSound;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
 	TObjectPtr<class UCAnimInstance> AnimationBlueprint;
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
@@ -37,8 +46,7 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
 	TArray<struct FGameplayAbilitySpecHandle> GrantedAbilitiesHandle;
-
-public:
+	
 	UFUNCTION()
 	void OnEquipped(AActor* OwnerActor);
 	
