@@ -94,7 +94,7 @@ void ACAIController::ClearCurrentTarget()
 {
 	if (TargetActor && PerceptionComponent)
 	{
-		PerceptionComponent->ForgetActor(TargetActor);
+		SetCurrentTarget(nullptr);
 	}
 	SetCurrentTarget(nullptr);
 }
@@ -121,44 +121,64 @@ bool ACAIController::IsTargetCurrentlySeen() const
 
 void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
-	const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
+	//const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
 	const FAISenseID SightSenseID = UAISense::GetSenseID(UAISense_Sight::StaticClass());
 	const FAISenseID HearingSenseID = UAISense::GetSenseID(UAISense_Hearing::StaticClass());
 	
-	UE_LOG(LogTemp, Warning, TEXT("Perception: %s sensed=%d type=%s"),
-	*GetNameSafe(Actor), Stimulus.WasSuccessfullySensed(), *Stimulus.Type.Name.ToString());
-		
+	//UE_LOG(LogTemp, Warning, TEXT("Perception: %s sensed=%d type=%s"), *GetNameSafe(Actor), Stimulus.WasSuccessfullySensed(), *Stimulus.Type.Name.ToString());
+	/*	
 	if (Stimulus.Type == TeamSenseID)
 	{
-		ReceiveTeamInformation(Actor, Stimulus);
+		//For now no team sense
+		//ReceiveTeamInformation(Actor, Stimulus);
 		return;
 	}
-	
-	if (Stimulus.Type == SightSenseID || Stimulus.Type == HearingSenseID)
+	*/
+	if (IsActorIgnored(Actor))
+	{
+		if (Actor == TargetActor)
+		{
+			SetCurrentTarget(nullptr);
+		}
+
+		return;
+	}
+	//SIght
+	if (Stimulus.Type == SightSenseID)
 	{
 		if (Stimulus.WasSuccessfullySensed())
 		{
-			if (!TargetActor) 
-				SetCurrentTarget(Actor);
-			else if (Actor == TargetActor)
-			{
-				bCanSeeTarget = true; 
-				LastSeenLocation = Actor->GetActorLocation();
-			}
+			SetCurrentTarget(Actor);
+
+			bCanSeeTarget = true;
+			LastSeenLocation = Actor->GetActorLocation();
+			LastSightingTime = GetWorld()->GetTimeSeconds();
 		}
 		else if (Actor == TargetActor)
 		{
 			bCanSeeTarget = false;
-			LastSeenLocation = Stimulus.StimulusLocation;
-			bHasSharedTarget = true;
-			LastSightingTime = GetWorld()->GetTimeSeconds();
 			ForgetActorIfDead(Actor);
 		}
-		
+	}
+	// HEARING
+	else if (Stimulus.Type == HearingSenseID)
+	{
+		if (Stimulus.WasSuccessfullySensed())
+		{
+			if (!TargetActor)
+			{
+				SetCurrentTarget(Actor);
+			}
+
+			if (Actor == TargetActor)
+			{
+				LastSeenLocation = Stimulus.StimulusLocation;
+			}
+		}
 	}
 	
-	UE_LOG(LogTemp, Warning, TEXT("Target detected : %s"),*GetNameSafe(Actor));
-
+	//UE_LOG(LogTemp, Warning, TEXT("Target detected : %s"),*GetNameSafe(Actor));
+	//UE_LOG(LogTemp, Warning, TEXT("bCanseeTarget : %hhd"),bCanSeeTarget);
 }
 
 void ACAIController::TargetForgotten(AActor* ForgottenActor)
@@ -192,17 +212,26 @@ void ACAIController::SetCurrentTarget(AActor* NewTarget)
 	TargetActor = NewTarget;
 	bHasSharedTarget = NewTarget != nullptr;
 	bCanSeeTarget = NewTarget != nullptr;
-	if (NewTarget)
+	if (bChanged && NewTarget)
 	{
 		LastSightingTime = GetWorld()->GetTimeSeconds();
 		LastSeenLocation = NewTarget->GetActorLocation();
 		BroadcastTargetToTeam(NewTarget);
 	}
+	
+	if (!NewTarget)
+	{
+		bCanSeeTarget = false;
+		bHasSharedTarget = false;
+	}
+	
 	if (bChanged)
 	{
 		//Add tag in gas
 		//StateTreeComponent->SendStateTreeEvent(FStateTreeEvent(TAG_PERCEPTION_TARGET_CHANGE));
 	}
+	
+	//UE_LOG(LogTemp, Warning, TEXT("bCanseeTarget : %hhd"),bCanSeeTarget);
 }
 
 AActor* ACAIController::GetNextPerceivedActor() const
@@ -213,6 +242,8 @@ AActor* ACAIController::GetNextPerceivedActor() const
 	PerceptionComponent->GetCurrentlyPerceivedActors(nullptr, PrecievedActors);
 	for (AActor* Actor : PrecievedActors)
 	{
+		if (!IsValid(Actor) || IsActorIgnored(Actor))
+			continue;
 		const APawn* PlayerPawn = Cast<APawn>(Actor);
 		if (PlayerPawn && PlayerPawn->IsPlayerControlled()) return Actor;
 	}
