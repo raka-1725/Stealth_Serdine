@@ -101,7 +101,7 @@ void ACAIController::ClearCurrentTarget()
 
 bool ACAIController::IsTargetCurrentlySeen() const
 {
-	if (!TargetActor || !PerceptionComponent) return false;
+	if (!TargetActor || IsActorIgnored(TargetActor)) return false;
 
 	const FActorPerceptionInfo* Info = PerceptionComponent->GetActorInfo(*TargetActor);
 	if (!Info)
@@ -142,7 +142,8 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 				SetCurrentTarget(Actor);
 			else if (Actor == TargetActor)
 			{
-				bCanSeeTarget = true; LastSeenLocation = Actor->GetActorLocation();
+				bCanSeeTarget = true; 
+				LastSeenLocation = Actor->GetActorLocation();
 			}
 		}
 		else if (Actor == TargetActor)
@@ -172,6 +173,12 @@ void ACAIController::TargetForgotten(AActor* ForgottenActor)
 		SetCurrentTarget(GetNextPerceivedActor());
 			
 	}
+}
+
+bool ACAIController::IsActorIgnored(AActor* ActorToIgnore) const
+{
+	UAbilitySystemComponent* ASC = Cast<ACCharacter>(ActorToIgnore)->GetAbilitySystemComponent();
+	return ASC && ASC->HasAnyMatchingGameplayTags(IgnoreTargetTags);
 }
 
 AActor* ACAIController::GetCurrentTarget() const

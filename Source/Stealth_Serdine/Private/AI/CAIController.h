@@ -82,6 +82,11 @@ public:
 	UPROPERTY(EditAnywhere, Category="Behavior")
 	float LastSightingTime = 0.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Perception | TAG")
+	FGameplayTagContainer IgnoreTargetTags;
+	
+	bool IsActorIgnored(AActor* ActorToIgnore) const;
+	
 	AActor* GetCurrentTarget() const;
 	void BroadcastTargetToTeam(AActor* Target);
 	void ReceiveTeamInformation(AActor* Actor,const FAIStimulus& Stimulus);
