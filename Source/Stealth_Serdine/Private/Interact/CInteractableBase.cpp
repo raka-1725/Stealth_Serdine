@@ -49,8 +49,7 @@ void ACInteractableBase::PressedInteract_Implementation(ACCharacter* Character, 
 
 void ACInteractableBase::StartInteract_Implementation(ACCharacter* Character, ACPlayerController* PlayerController)
 {
-	UE_LOG(LogTemp, Log, TEXT("StartInteract_Implementation: InteractUI=%s"), *GetNameSafe(InteractUI));
-	UE_LOG(LogTemp, Log, TEXT("Calling Execute_StartInteract for %s"), *GetNameSafe(Character));
+
 	if (IsValid(SpatialWidget))
 	{
 		if (UCInteractWidget* InteractWidget = Cast<UCInteractWidget>(SpatialWidget->GetUserWidgetObject()))
@@ -77,7 +76,7 @@ void ACInteractableBase::EndInteract_Implementation(ACCharacter* Character, ACPl
 void ACInteractableBase::OnInteractBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	UE_LOG(LogTemp, Log, TEXT("BeginOverlap with %s"), *GetNameSafe(OtherActor));
+	UE_LOG(LogTemp, Log, TEXT("Touching Interactable"));
 	ACCharacter* Character = Cast<ACCharacter>(OtherActor);
 	if (!IsValid(Character) || !Character->IsPlayerControlled())
 	{

@@ -1,0 +1,86 @@
+﻿#pragma once
+
+#include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
+#include "AbilitySystemComponent.h"
+#include "StateTreeExecutionContext.h"
+#include "StateTreeTaskBase.h"
+#include "CAIController.h"
+#include "CAIStateTreeHelper.h"
+#include "Character/CCharacter.h"
+#include "STT_AIAttack.generated.h"
+
+USTRUCT()
+struct FAIAttackInstanceData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, Category = "Context")
+	TObjectPtr<AAIController> Controller;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<AActor> Target;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	FGameplayTag AbilityTag;
+
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float AttackRange = 200.f;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float AttackInterval = 1.5f;
+    	
+	float TimeSinceAttack = 0.0f;
+};
+
+USTRUCT(meta = (DisplayName = "AI Attack"))
+struct FSTT_AIAttack : public FStateTreeTaskCommonBase
+{
+	GENERATED_BODY()
+	using FInstanceDataType = FAIAttackInstanceData;
+	virtual const UStruct* GetInstanceDataType() const override { return FInstanceDataType::StaticStruct(); }
+	
+	
+	virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
+	{
+		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		if (!Data.Controller || !Data.Target) return EStateTreeRunStatus::Failed;
+
+		Data.TimeSinceAttack = Data.AttackInterval;
+		Data.Controller->StopMovement();
+		Data.Controller->SetFocus(Data.Target);
+		return EStateTreeRunStatus::Running;
+	}
+	
+	virtual EStateTreeRunStatus Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const override
+	{
+		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		APawn* Pawn = Data.Controller ? Data.Controller->GetPawn() : nullptr;
+		if (!Pawn || !Data.Target) return EStateTreeRunStatus::Failed;
+
+		const float Dist = FVector::Dist(Pawn->GetActorLocation(), Data.Target->GetActorLocation());
+		if (Dist > Data.AttackRange) return EStateTreeRunStatus::Failed;
+
+		Data.TimeSinceAttack += DeltaTime;
+		if (Data.TimeSinceAttack >= Data.AttackInterval && Data.AbilityTag.IsValid())
+		{
+			if (UAbilitySystemComponent* ASC = Cast<ACCharacter>(Data.Target)->GetAbilitySystemComponent())
+			{
+				if (ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(Data.AbilityTag)))
+				{
+					Data.TimeSinceAttack = 0.f;
+				}
+			}
+		}
+		return EStateTreeRunStatus::Running;
+	}
+	
+	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
+	{
+		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		if (Data.Controller)
+		{
+			Data.Controller->ClearFocus(EAIFocusPriority::Gameplay);
+		}
+	}
+};
