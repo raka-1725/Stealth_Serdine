@@ -39,6 +39,9 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void BeginPlay() override;
 	
+	UFUNCTION(BlueprintCallable)
+	USkeletalMeshComponent* GetFirstPersonMesh(){return FirstPersonMeshComponent;}
+	
 private:
 	UPROPERTY(VisibleDefaultsOnly, Category = "Camera")
 	class USpringArmComponent* CameraBoom;
