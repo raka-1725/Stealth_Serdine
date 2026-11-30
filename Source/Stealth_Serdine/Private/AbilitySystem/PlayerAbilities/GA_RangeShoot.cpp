@@ -3,7 +3,9 @@
 
 #include "AbilitySystem/PlayerAbilities/GA_RangeShoot.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "Player/CPlayerCharacter.h"
 
 UGA_RangeShoot::UGA_RangeShoot()
 {
@@ -18,5 +20,65 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
 	const FGameplayEventData* TriggerEventData)
 {
-	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		return;
+	}
+	ACPlayerCharacter* OwningActor = GetActorForParameters();
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(OwningActor);
+	FHitResult OutHit;
+	GetWorld()->LineTraceSingleByChannel(OutHit, OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetActorRotation().Vector() * 3000
+		), ECollisionChannel::ECC_Pawn, QueryParams);
+	DrawDebugLine(GetWorld(), OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetLookFwdDirection() * 3000), FColor::Red,
+		false, 5.0f, 5, 5.0f);
+	
+	DoDamage(OutHit);
+}
+
+void UGA_RangeShoot::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
+{	
+	if (AbilityRelatedGun)
+	{
+		GetAndSetAttachedWeaponValues();
+	}
+}
+
+void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
+{
+	AmmoSize = GetRelatedGun()->AmmoSize;
+	WeaponJammingTarget = GetRelatedGun()->WeaponJammingTarget;
+	AttackSound = GetRelatedGun()->AttackSound;
+	GunEmptySound = GetRelatedGun()->GunEmptySound;
+	EnvironmentalSound = GetRelatedGun()->EnvironmentalSound;
+	MuzzleOffset = GetRelatedGun()->MuzzleOffset;
+}
+
+void UGA_RangeShoot::DoDamage(FHitResult HitResult)
+{
+	bool test = false; //delete
+	if (test)
+	{
+		//Make it so it only does this with the enemy AI. Need to ask about that.
+		TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
+		FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
+		FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+		EffectContextHandle.AddHitResult(HitResult);
+		EffectSpecHandle.Data->SetContext(EffectContextHandle);
+		
+		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
+	}
+	if (HitResult.GetActor())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Hit Result name is: %s"), *HitResult.GetActor()->GetName());
+	}
+	K2_EndAbility();
+}
+
+class ACPlayerCharacter* UGA_RangeShoot::GetActorForParameters()
+{
+	AActor* Owner = GetActorInfo().OwnerActor.Get();
+	ACPlayerCharacter* PlayerCharacter = Cast<ACPlayerCharacter>(Owner);
+	return PlayerCharacter;
 }
