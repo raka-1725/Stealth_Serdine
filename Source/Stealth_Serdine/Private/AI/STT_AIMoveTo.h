@@ -48,10 +48,5 @@ struct FSTT_AIMoveTo : public FStateTreeTaskCommonBase
 	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
-
-		if (Data.Controller)
-		{
-			Data.Controller->StopMovement();
-		}
 	}
 };
