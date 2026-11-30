@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayCueNotifyTypes.h"
 #include "Player/Weapons/WeaponTemplate.h"
 #include "GunWeaponBase.generated.h"
 
@@ -28,6 +27,4 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Gun Jamming")
 	int WeaponJammingTarget;
-	UPROPERTY(EditDefaultsOnly, Category = "Gun Jamming")
-	int WeaponJammingCurrent;
 };
