@@ -47,7 +47,7 @@ private:
 	float SightAge = 5.0f;
 	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
-	float VisionAngle = 180.0f;
+	float VisionAngle = 60.0f;
 	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
 	float HearingRange = 800.0f;
@@ -67,7 +67,7 @@ private:
 	class UStateTreeAIComponent* StateTreeComponent;
 	
 public:	
-	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Behavior")
 	AActor* TargetActor = nullptr;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Behavior")
@@ -86,7 +86,9 @@ public:
 	void BroadcastTargetToTeam(AActor* Target);
 	void ReceiveTeamInformation(AActor* Actor,const FAIStimulus& Stimulus);
 	
-	void ClearCurrentTarget() { SetCurrentTarget(nullptr); };
+	void ClearCurrentTarget();
+	
+	bool IsTargetCurrentlySeen() const;
 	
 private:
 	UFUNCTION()

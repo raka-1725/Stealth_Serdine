@@ -34,11 +34,15 @@ struct  FSTT_AITargetData : public FStateTreeTaskCommonBase
 	virtual EStateTreeRunStatus Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
-		if (const ACAIController* AIC = Cast<ACAIController>(Data.Controller))
+		if (ACAIController* AIC = Cast<ACAIController>(Data.Controller))
 		{
 			Data.Target = AIC->GetCurrentTarget();
+			Data.bCanSeeTarget = AIC->IsTargetCurrentlySeen();
+			if (Data.bCanSeeTarget && Data.Target)
+			{
+				AIC->LastSeenLocation = Data.Target->GetActorLocation();
+			}
 			Data.LastSeenLocation = AIC->LastSeenLocation;
-			Data.bCanSeeTarget = AIC->bCanSeeTarget;
 			Data.bHasTarget = Data.Target != nullptr;
 		}
 		return EStateTreeRunStatus::Running;

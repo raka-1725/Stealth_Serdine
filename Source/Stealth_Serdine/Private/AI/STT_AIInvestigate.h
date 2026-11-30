@@ -64,7 +64,7 @@ struct FSTT_AIInvestigate : public FStateTreeTaskCommonBase
 		{
 			if (ACAIController* CAI = Cast<ACAIController>(Data.Controller))
 			{
-				if (!CAI->bCanSeeTarget) { CAI->ClearCurrentTarget(); }
+				if (!CAI->IsTargetCurrentlySeen()) { CAI->ClearCurrentTarget(); }
 			}
 			return EStateTreeRunStatus::Succeeded;
 		}

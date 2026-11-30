@@ -35,6 +35,7 @@ struct FSTT_AIMoveTo : public FStateTreeTaskCommonBase
 	virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
+		//UE_LOG(LogTemp, Warning, TEXT("MoveTo Enter, target=%s"), *GetNameSafe(Data.TargetActor));
 		return CAIStateTree::RequestMove(Data.Controller, Data.TargetActor, Data.TargetLocation, Data.AcceptanceRadius);
 	}
 	
@@ -47,6 +48,7 @@ struct FSTT_AIMoveTo : public FStateTreeTaskCommonBase
 	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
+
 		if (Data.Controller)
 		{
 			Data.Controller->StopMovement();

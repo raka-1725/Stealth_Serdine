@@ -23,7 +23,7 @@ ACAIController::ACAIController()
 	
 	SightConfig->DetectionByAffiliation.bDetectEnemies = true;
 	SightConfig->DetectionByAffiliation.bDetectFriendlies = false;
-	SightConfig->DetectionByAffiliation.bDetectEnemies = false;
+	SightConfig->DetectionByAffiliation.bDetectNeutrals = true;
 	
 	SightConfig->SightRadius = SightRadius;
 	SightConfig->LoseSightRadius = LoseSightRadius;
@@ -34,15 +34,17 @@ ACAIController::ACAIController()
 	
 	HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
 	HearingConfig->DetectionByAffiliation.bDetectFriendlies = false;
-	HearingConfig->DetectionByAffiliation.bDetectEnemies = false;
+	HearingConfig->DetectionByAffiliation.bDetectNeutrals = true;
 	HearingConfig->HearingRange = HearingRange;
 	
 	TeamConfig = CreateDefaultSubobject<UAISenseConfig_Team>("TeamConfig");
 	
 	PerceptionComponent->ConfigureSense(*SightConfig);
 	PerceptionComponent->ConfigureSense(*HearingConfig);
-	PerceptionComponent->ConfigureSense(*TeamConfig);
+	//PerceptionComponent->ConfigureSense(*TeamConfig);
 	PerceptionComponent->SetDominantSense(SightConfig->GetSenseImplementation());
+	
+	TeamConfig->SetMaxAge(5.0f);
 	
 	StateTreeComponent = CreateDefaultSubobject<UStateTreeAIComponent>("State Tree Component");
 }
@@ -88,11 +90,43 @@ void ACAIController::ReceiveTeamInformation(AActor* Actor, const FAIStimulus& St
 	UE_LOG(LogTemp,Warning,TEXT("%s received squad target: %s"),*GetName(),*GetNameSafe(Actor));
 }
 
+void ACAIController::ClearCurrentTarget()
+{
+	if (TargetActor && PerceptionComponent)
+	{
+		PerceptionComponent->ForgetActor(TargetActor);
+	}
+	SetCurrentTarget(nullptr);
+}
+
+bool ACAIController::IsTargetCurrentlySeen() const
+{
+	if (!TargetActor || !PerceptionComponent) return false;
+
+	const FActorPerceptionInfo* Info = PerceptionComponent->GetActorInfo(*TargetActor);
+	if (!Info)
+	{
+		return false;
+	}
+
+	const FAISenseID SightID = UAISense::GetSenseID<UAISense_Sight>();
+	if (!Info->LastSensedStimuli.IsValidIndex(SightID.Index))
+	{
+		return false;
+	}
+
+	const FAIStimulus& Stimulus = Info->LastSensedStimuli[SightID.Index];
+	return Stimulus.WasSuccessfullySensed() && !Stimulus.IsExpired();
+}
+
 void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
 	const FAISenseID SightSenseID = UAISense::GetSenseID(UAISense_Sight::StaticClass());
 	const FAISenseID HearingSenseID = UAISense::GetSenseID(UAISense_Hearing::StaticClass());
+	
+	UE_LOG(LogTemp, Warning, TEXT("Perception: %s sensed=%d type=%s"),
+	*GetNameSafe(Actor), Stimulus.WasSuccessfullySensed(), *Stimulus.Type.Name.ToString());
 		
 	if (Stimulus.Type == TeamSenseID)
 	{
@@ -166,14 +200,14 @@ void ACAIController::SetCurrentTarget(AActor* NewTarget)
 
 AActor* ACAIController::GetNextPerceivedActor() const
 {
-	if (PerceptionComponent)
+	if (!PerceptionComponent) return nullptr;
+
+	TArray<AActor*> PrecievedActors;
+	PerceptionComponent->GetCurrentlyPerceivedActors(nullptr, PrecievedActors);
+	for (AActor* Actor : PrecievedActors)
 	{
-		TArray<AActor*> Actors;
-		PerceptionComponent->GetPerceivedHostileActors(Actors);
-		if (Actors.Num() != 0)
-		{
-			return Actors[0];
-		}
+		const APawn* PlayerPawn = Cast<APawn>(Actor);
+		if (PlayerPawn && PlayerPawn->IsPlayerControlled()) return Actor;
 	}
 	return nullptr;
 }

@@ -134,10 +134,6 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 	{
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
 		Data.bTurning = false;
-		if (Data.Controller)
-		{
-			Data.Controller->StopMovement();
-		}
 	}
 	
 private:
@@ -152,7 +148,7 @@ private:
 	
 		Data.TargetYaw = FRotator::NormalizeAxis(Pawn->GetActorRotation().Yaw + Turn);
 		Data.bTurning = true;
-		UE_LOG(LogTemp, Warning, TEXT("Turn begin end"))
+		//UE_LOG(LogTemp, Warning, TEXT("Turn begin end"))
 	}
 
 	//rotate to target
@@ -161,7 +157,7 @@ private:
 		ACAIController* AIC = Data.Controller;
 		APawn* Pawn = AIC ? AIC->GetPawn() : nullptr;
 		if (!Pawn) return true;
-		UE_LOG(LogTemp, Warning, TEXT("Turning"))
+		//UE_LOG(LogTemp, Warning, TEXT("Turning"))
 		const FRotator Current = Pawn->GetActorRotation();
 		const FRotator Target(0.f, Data.TargetYaw, 0.f);
 		
