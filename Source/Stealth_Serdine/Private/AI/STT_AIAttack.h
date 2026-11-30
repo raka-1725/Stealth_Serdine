@@ -20,17 +20,31 @@ struct FAIAttackInstanceData
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<AActor> Target;
-	
+
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	FGameplayTag AbilityTag;
 
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float AttackRange = 200.f;
-	
+
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	float RangeTolerance = 1.25f;
+
 	UPROPERTY(EditAnywhere, Category = "Parameter")
 	float AttackInterval = 1.5f;
-    	
-	float TimeSinceAttack = 0.0f;
+	
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	bool bStopMovement = true;
+
+	// Fail when the target leaves range.. false to just keep waiting until it is back in range.
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	bool bFailWhenOutOfRange = true;
+
+	UPROPERTY(EditAnywhere, Category = "Parameter")
+	bool bFaceTarget = true;
+
+	// runtime
+	float TimeSinceAttack = 0.f;
 };
 
 USTRUCT(meta = (DisplayName = "AI Attack"))
@@ -47,8 +61,8 @@ struct FSTT_AIAttack : public FStateTreeTaskCommonBase
 		if (!Data.Controller || !Data.Target) return EStateTreeRunStatus::Failed;
 
 		Data.TimeSinceAttack = Data.AttackInterval;
-		Data.Controller->StopMovement();
-		Data.Controller->SetFocus(Data.Target);
+		if (Data.bStopMovement) { Data.Controller->StopMovement(); }
+		if (Data.bFaceTarget)   { Data.Controller->SetFocus(Data.Target); }
 		return EStateTreeRunStatus::Running;
 	}
 	
@@ -59,16 +73,18 @@ struct FSTT_AIAttack : public FStateTreeTaskCommonBase
 		if (!Pawn || !Data.Target) return EStateTreeRunStatus::Failed;
 
 		const float Dist = FVector::Dist(Pawn->GetActorLocation(), Data.Target->GetActorLocation());
-		if (Dist > Data.AttackRange) return EStateTreeRunStatus::Failed;
+		if (Dist > Data.AttackRange * Data.RangeTolerance)
+		{
+			return Data.bFailWhenOutOfRange ? EStateTreeRunStatus::Failed : EStateTreeRunStatus::Running;
+		}
 
-		Data.TimeSinceAttack += DeltaTime;
 		if (Data.TimeSinceAttack >= Data.AttackInterval && Data.AbilityTag.IsValid())
 		{
 			if (UAbilitySystemComponent* ASC = Cast<ACCharacter>(Data.Target)->GetAbilitySystemComponent())
 			{
 				if (ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(Data.AbilityTag)))
 				{
-					Data.TimeSinceAttack = 0.f;
+					Data.TimeSinceAttack = 0.0f;
 				}
 			}
 		}
