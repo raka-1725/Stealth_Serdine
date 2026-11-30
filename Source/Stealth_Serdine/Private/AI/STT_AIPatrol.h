@@ -143,14 +143,16 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 private:
 	static void BeginTurn(FInstanceDataType& Data)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("Turn init"))
 		APawn* Pawn = Data.Controller ? Data.Controller->GetPawn() : nullptr;
 		if (!Pawn) return;
 
-		const float Sign = FMath::RandBool() ? 1.f : -1.f;
+		const float Sign = FMath::RandBool() ? 1.0f : -1.0f;
 		const float Turn = Sign * FMath::FRandRange(Data.MinTurnAngle, FMath::Max(Data.MinTurnAngle, Data.MaxTurnAngle));
-
+	
 		Data.TargetYaw = FRotator::NormalizeAxis(Pawn->GetActorRotation().Yaw + Turn);
 		Data.bTurning = true;
+		UE_LOG(LogTemp, Warning, TEXT("Turn begin end"))
 	}
 
 	//rotate to target
@@ -159,14 +161,17 @@ private:
 		ACAIController* AIC = Data.Controller;
 		APawn* Pawn = AIC ? AIC->GetPawn() : nullptr;
 		if (!Pawn) return true;
-
+		UE_LOG(LogTemp, Warning, TEXT("Turning"))
 		const FRotator Current = Pawn->GetActorRotation();
 		const FRotator Target(0.f, Data.TargetYaw, 0.f);
-		const FRotator NewRot = FMath::RInterpConstantTo(Current, Target, DeltaTime, Data.TurnSpeed);
 		
+		const FRotator NewRot = FMath::RInterpConstantTo(Current, Target, DeltaTime, Data.TurnSpeed);
+		Pawn->SetActorRotation(NewRot);
 		AIC->SetControlRotation(NewRot);
-
-		return FMath::Abs(FMath::FindDeltaAngleDegrees(NewRot.Yaw, Data.TargetYaw)) < 1.f;
+		
+		//UE_LOG(LogTemp, Warning, TEXT("New Rotation : %f, %f, %f"), NewRot.Pitch, NewRot.Roll, NewRot.Yaw);
+		
+		return FMath::Abs(FMath::FindDeltaAngleDegrees(NewRot.Yaw, Data.TargetYaw)) < 1.0f;
 	}
 
 	static bool StartNextLeg(FInstanceDataType& Data)
