@@ -41,6 +41,9 @@ private:
 	float SightRadius = 1000.0f;
 	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
+	float AbsoluteSightRadius = 200.0f;
+	
+	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")
 	float LoseSightRadius = 1200.0f;
 	
 	UPROPERTY(VisibleDefaultsOnly, Category = "Perception | Settings")

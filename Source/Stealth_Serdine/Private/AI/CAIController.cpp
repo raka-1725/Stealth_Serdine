@@ -121,6 +121,7 @@ bool ACAIController::IsTargetCurrentlySeen() const
 
 void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
+	if (!IsValid(Actor)) return;
 	//const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
 	const FAISenseID SightSenseID = UAISense::GetSenseID(UAISense_Sight::StaticClass());
 	const FAISenseID HearingSenseID = UAISense::GetSenseID(UAISense_Hearing::StaticClass());
@@ -134,14 +135,20 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 		return;
 	}
 	*/
+	
+	//UE_LOG(LogTemp, Warning, TEXT("DIst to player: %f"), FVector::Dist(GetOwner()->GetActorLocation(), Stimulus.StimulusLocation)); 
 	if (IsActorIgnored(Actor))
 	{
-		if (Actor == TargetActor)
+		const bool bInAbsoluteRange = GetPawn() &&FVector::Dist(GetPawn()->GetActorLocation(), Actor->GetActorLocation()) <= AbsoluteSightRadius;
+		if (!bInAbsoluteRange)
 		{
-			SetCurrentTarget(nullptr);
+			if (Actor == TargetActor)
+			{
+				SetCurrentTarget(nullptr);
+			}
+			return;
 		}
 
-		return;
 	}
 	//SIght
 	if (Stimulus.Type == SightSenseID)
