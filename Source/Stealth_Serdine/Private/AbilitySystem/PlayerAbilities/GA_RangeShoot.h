@@ -34,13 +34,15 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Gun")
 	AGunWeaponBase* AbilityRelatedGun;
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
-	int AmmoSize;
-	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
 	int WeaponJammingTarget;
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
 	int WeaponJammingCurrent;
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
 	FVector MuzzleOffset;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
+	float GunRange = 200.0f;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	class USoundBase* AttackSound;
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")

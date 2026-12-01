@@ -14,6 +14,7 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_CRAWL, "ability.crawl", "tag added to
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_AIM_THROW, "ability.aim.throw", "tag added to the character whenever they are aiming with a melee weapon.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_AIM_GUN, "ability.aim.gun", "tag added to the character whenever they are aiming with a range weapon.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_SPRINTCOOLDOWN, "ability.sprintCooldown", "tag added to the character to stop them from using sprint until cooldown.")
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_SHOOTCOOLDOWN, "ability.shootCooldown", "tag added to the character to stop them from using sprint until cooldown.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_WEAPONHELDTYPE_MELEE, "ability.weaponType.melee", "tag added to character to identify if they are holding a melee weapon.")
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_WEAPONHELDTYPE_RANGE, "ability.weaponType.range", "tag added to character to identify if they are holding a range weapon.")
 
