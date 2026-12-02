@@ -3,6 +3,7 @@
 
 #include "AI/CAIController.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "Character/CCharacter.h"
@@ -15,6 +16,7 @@
 #include "Perception/AISense_Hearing.h"
 #include "Perception/AIPerceptionSystem.h"
 #include "StateTreeEvents.h"
+#include "AbilitySystem/CAbilitySystemComponent.h"
 
 ACAIController::ACAIController()
 {
@@ -54,7 +56,16 @@ void ACAIController::OnPossess(APawn* NewPawn)
 	Super::OnPossess(NewPawn);
 	SetGenericTeamId(FGenericTeamId(TeamID));
 	PerceptionComponent->RequestStimuliListenerUpdate();
-	
+	if (UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(NewPawn))
+	{
+		FOnGameplayEffectTagCountChanged& StunEvent = ASC->RegisterGameplayTagEvent(TAG_STAT_STUN);
+		StunEvent.RemoveAll(this);
+		StunEvent.AddUObject(this, &ACAIController::PawnStunTagUpdated);
+
+		FOnGameplayEffectTagCountChanged& DeadEvent = ASC->RegisterGameplayTagEvent(TAG_STAT_DEAD);
+		DeadEvent.RemoveAll(this);
+		DeadEvent.AddUObject(this, &ACAIController::PawnDeadTagUpdated);
+	}
 	StateTreeComponent->StartLogic();
 }
 
@@ -289,4 +300,37 @@ void ACAIController::EnableAllSenses()
 	}
 }
 
+void ACAIController::PawnDeadTagUpdated(const FGameplayTag Tag, int32 NewCount)
+{
+	if (NewCount > 0)
+	{
+		ClearAndDisableAllSenses();
+		StopMovement();
+		StateTreeComponent->StopLogic("Stun");
+	}
+	else
+	{
+		EnableAllSenses();
+		PerceptionComponent->RequestStimuliListenerUpdate();
+		StateTreeComponent->StartLogic();
+	}
+		
+}
 
+void ACAIController::PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount)
+{
+	if (NewCount > 0)
+	{
+		ClearAndDisableAllSenses();
+		StopMovement();
+		StateTreeComponent->StopLogic(TEXT("Dead"));
+	}
+}
+
+void ACAIController::ActivateStun()
+{
+	if (UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn()))
+	{
+		ASC->TryActivateAbilityByClass(StunAbilityClass);
+	}
+}
