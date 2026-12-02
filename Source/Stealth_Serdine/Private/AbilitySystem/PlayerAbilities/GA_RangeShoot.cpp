@@ -5,6 +5,7 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "AI/CAIController.h"
 #include "Player/CPlayerCharacter.h"
 
 UGA_RangeShoot::UGA_RangeShoot()
@@ -31,8 +32,12 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	FHitResult OutHit;
 	GetWorld()->LineTraceSingleByChannel(OutHit, OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetActorRotation().Vector() * 3000
 		), ECollisionChannel::ECC_Pawn, QueryParams);
-	DrawDebugLine(GetWorld(), OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetLookFwdDirection() * 3000), FColor::Red,
+	
+	if (bShouldDrawDebug)
+	{
+		DrawDebugLine(GetWorld(), OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetLookFwdDirection() * GunRange), FColor::Red,
 		false, 5.0f, 5, 5.0f);
+	}
 	
 	DoDamage(OutHit);
 }
@@ -47,7 +52,6 @@ void UGA_RangeShoot::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 
 void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
 {
-	AmmoSize = GetRelatedGun()->AmmoSize;
 	WeaponJammingTarget = GetRelatedGun()->WeaponJammingTarget;
 	AttackSound = GetRelatedGun()->AttackSound;
 	GunEmptySound = GetRelatedGun()->GunEmptySound;
@@ -72,6 +76,11 @@ void UGA_RangeShoot::DoDamage(FHitResult HitResult)
 	if (HitResult.GetActor())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Hit Result name is: %s"), *HitResult.GetActor()->GetName());
+		//No Team right now, so this doesn't work. Check if it's an enemy character
+		if (ACAIController* AIController = Cast<ACAIController>(HitResult.GetActor()->GetInstigatorController()))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Has AI Controller, thus is enemy"));
+		}
 	}
 	K2_EndAbility();
 }

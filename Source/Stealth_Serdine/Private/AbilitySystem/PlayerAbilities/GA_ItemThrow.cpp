@@ -10,6 +10,7 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitTargetData.h"
 #include "Abilities/Tasks/AbilityTask_WaitConfirm.h"
+#include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "Items/ThrowableItem.h"
 #include "Kismet/GameplayStatics.h"
