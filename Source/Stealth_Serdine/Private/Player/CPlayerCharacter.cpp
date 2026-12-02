@@ -14,6 +14,7 @@
 #include "DSP/AudioDebuggingUtilities.h"
 #include "Kismet/GameplayStatics.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
+#include "Weapons/WeaponTemplate.h"
 
 ACPlayerCharacter::ACPlayerCharacter()
 {
@@ -45,8 +46,9 @@ ACPlayerCharacter::ACPlayerCharacter()
 	ViewCam->FirstPersonFieldOfView = FirstPersonFieldOfView;
 	ViewCam->FirstPersonScale = FirstPersonScale;
 	
-	HeldWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldWeaponMesh"));
-	HeldWeaponMesh->SetupAttachment(FirstPersonMeshComponent, FName("Gun_Socket"));
+	HeldWeaponBase = CreateDefaultSubobject<AWeaponTemplate>(TEXT("Held weapon"));
+	FAttachmentTransformRules AttachmentTransformRules = FAttachmentTransformRules(EAttachmentRule::SnapToTarget, true);
+	HeldWeaponBase->AttachToActor(this,AttachmentTransformRules, FName("Gun_Socket"));
 }
 
 void ACPlayerCharacter::PawnClientRestart()
@@ -238,40 +240,49 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 	switch (SlotID)
 	{
 	case EWeaponSlot::None:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = nullptr;
 		break;
 	case EWeaponSlot::Slot1:
-		HeldWeaponMesh->SetStaticMesh(MeleeWeapon);
+		HeldWeaponBase = EquipWeapon(0);
 		break;
 	case EWeaponSlot::Slot2:
-		HeldWeaponMesh->SetStaticMesh(RangeWeapon);
+		HeldWeaponBase = EquipWeapon(1);
 		break;
 	case  EWeaponSlot::Slot3:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(2);
 		break;
 	case EWeaponSlot::Slot4:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(3);
 		break;
 	case EWeaponSlot::Slot5:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(4);
 		break;
 	case EWeaponSlot::Slot6:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(5);
 		break;
 	case EWeaponSlot::Slot7:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(6);
 		break;
 	case EWeaponSlot::Slot8:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(7);
 		break;
 	case EWeaponSlot::Slot9:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(8);
 		break;
 	case EWeaponSlot::Slot0:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = EquipWeapon(9);
 		break;
 	default:
-		HeldWeaponMesh->SetStaticMesh(nullptr);
+		HeldWeaponBase = nullptr;
 		break;
 	}
+}
+
+AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
+{
+	if ((WeaponsEquipped.Num() - 1) < slot) {return nullptr;}
+	
+	if (AWeaponTemplate* NewWeapon = WeaponsEquipped[slot].GetDefaultObject()){return NewWeapon;}
+	
+	return nullptr;
 }

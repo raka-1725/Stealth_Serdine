@@ -161,10 +161,10 @@ private:
 	
 	//Change this to be an actor held
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	TObjectPtr<class UStaticMeshComponent> HeldWeaponMesh;
-	UPROPERTY(EditDefaultsOnly, Category= "Weapon")
-	UStaticMesh* MeleeWeapon;
+	TObjectPtr<class AWeaponTemplate> HeldWeaponBase;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	UStaticMesh* RangeWeapon;
-
+	TArray<TSubclassOf<AWeaponTemplate>> WeaponsEquipped;
+	
+	AWeaponTemplate* EquipWeapon(int slot);
 };
