@@ -1,0 +1,35 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "AbilitySystem/CGameplayAbility.h"
+#include "GA_Stun.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class UGA_Stun : public UCGameplayAbility
+{
+	GENERATED_BODY()
+	UGA_Stun();
+public:
+	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+	
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Anim Montage")
+	class UAnimMontage* StunMontage;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Effect")
+	TSubclassOf<class UGameplayEffect> StunEffect;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Effect")
+	float StunDuration = 5.0f;
+	
+	UFUNCTION()
+	void OnStunTimeFinished();
+	
+	UFUNCTION()
+	void OnMontageFinished(FGameplayTag EventTag, FGameplayEventData EventData);
+};
