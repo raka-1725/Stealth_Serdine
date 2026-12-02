@@ -31,26 +31,33 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Mesh")
 	TObjectPtr<UStaticMeshComponent> ItemMesh;
 	
-public:
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	class USoundBase* AttackSound;
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	class USoundBase* GunEmptySound;
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
-	TArray<USoundBase*> EnvironmentalSound;
+	TArray<USoundBase*> EnvironmentalSounds;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
-	TObjectPtr<class UCAnimInstance> AnimationBlueprint;
+	TSubclassOf<class UCAnimInstance> AnimationBlueprint;
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
 	TMap<ECAbilityInputID,TSubclassOf<class UGameplayAbility>> GrantedGameplayAbilities;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
 	TArray<struct FGameplayAbilitySpecHandle> GrantedAbilitiesHandle;
 	
+public:
+	
 	UFUNCTION()
 	void OnEquipped(AActor* OwnerActor);
 	
 	UFUNCTION()
 	void OnUnEquipped(AActor* OwnerActor);
+	
+	//Getters
+	USoundBase* GetAttackSound() {return AttackSound;}
+	USoundBase* GetEmptySound() {return GunEmptySound;}\
+	TArray<USoundBase*> GetEnvironmentalSounds() {return EnvironmentalSounds;}
+	
 
 };

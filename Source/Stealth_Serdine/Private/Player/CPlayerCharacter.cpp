@@ -46,7 +46,7 @@ ACPlayerCharacter::ACPlayerCharacter()
 	ViewCam->FirstPersonScale = FirstPersonScale;
 	
 	HeldWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldWeaponMesh"));
-	HeldWeaponMesh->SetupAttachment(FirstPersonMeshComponent, FName("hand_r"));
+	HeldWeaponMesh->SetupAttachment(FirstPersonMeshComponent, FName("Gun_Socket"));
 }
 
 void ACPlayerCharacter::PawnClientRestart()
