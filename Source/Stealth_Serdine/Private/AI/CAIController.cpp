@@ -6,6 +6,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "GameplayTagContainer.h"
 #include "Character/CCharacter.h"
 #include "Components/StateTreeAIComponent.h"
 #include "Perception/AISenseConfig.h"
@@ -306,13 +307,7 @@ void ACAIController::PawnDeadTagUpdated(const FGameplayTag Tag, int32 NewCount)
 	{
 		ClearAndDisableAllSenses();
 		StopMovement();
-		StateTreeComponent->StopLogic("Stun");
-	}
-	else
-	{
-		EnableAllSenses();
-		PerceptionComponent->RequestStimuliListenerUpdate();
-		StateTreeComponent->StartLogic();
+		StateTreeComponent->StopLogic(TEXT("Dead"));
 	}
 		
 }
@@ -323,14 +318,29 @@ void ACAIController::PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount)
 	{
 		ClearAndDisableAllSenses();
 		StopMovement();
-		StateTreeComponent->StopLogic(TEXT("Dead"));
+		StateTreeComponent->StopLogic(TEXT("Stunned"));
+	}
+	else
+	{
+		EnableAllSenses();
+		PerceptionComponent->RequestStimuliListenerUpdate();
+		StateTreeComponent->StartLogic();
 	}
 }
 
 void ACAIController::ActivateStun()
 {
-	if (UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn()))
+	
+	if (!StunAbilityClass) return;
+
+	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
+	if (!ASC) return;
+	
+	if (!ASC->FindAbilitySpecFromClass(StunAbilityClass))
 	{
-		ASC->TryActivateAbilityByClass(StunAbilityClass);
+		ASC->GiveAbility(FGameplayAbilitySpec(StunAbilityClass, 1));
 	}
+
+	const bool bActivated = ASC->TryActivateAbilityByClass(StunAbilityClass);
+	UE_LOG(LogTemp, Warning, TEXT("Stun activated: %d"), bActivated);
 }
