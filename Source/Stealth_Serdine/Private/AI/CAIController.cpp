@@ -328,19 +328,43 @@ void ACAIController::PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount)
 	}
 }
 
-void ACAIController::ActivateStun()
+bool ACAIController::ActivateStun()
 {
 	
-	if (!StunAbilityClass) return;
+	if (!StunAbilityClass) return false;
 
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
-	if (!ASC) return;
+	if (!ASC) return false;
 	
 	if (!ASC->FindAbilitySpecFromClass(StunAbilityClass))
 	{
 		ASC->GiveAbility(FGameplayAbilitySpec(StunAbilityClass, 1));
 	}
-
+	if (const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(StunAbilityClass))
+	{
+		if (Spec->IsActive()) return false;
+	}
 	const bool bActivated = ASC->TryActivateAbilityByClass(StunAbilityClass);
-	UE_LOG(LogTemp, Warning, TEXT("Stun activated: %d"), bActivated);
+	//UE_LOG(LogTemp, Warning, TEXT("Stun activated: %d"), bActivated);
+	return bActivated;
+}
+
+bool ACAIController::ActivateAttack()
+{
+	if (!AttackAbilityClass) return false;
+	
+	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
+	if (!ASC) return false;
+	
+	if (!ASC->FindAbilitySpecFromClass(AttackAbilityClass))
+	{
+		ASC->GiveAbility(FGameplayAbilitySpec(AttackAbilityClass, 1));
+	}
+	if (const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(AttackAbilityClass))
+	{
+		if (Spec->IsActive()) return false;
+	}
+	const bool bActivated = ASC->TryActivateAbilityByClass(AttackAbilityClass);
+	//UE_LOG(LogTemp, Warning, TEXT("Attck activated: %d"), bActivated);
+	return bActivated;
 }
