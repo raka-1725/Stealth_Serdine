@@ -12,6 +12,7 @@
 UGA_Stun::UGA_Stun()
 {
 	ActivationOwnedTags.AddTag(TAG_STAT_STUN);
+	ActivationBlockedTags.AddTag(TAG_STAT_STUN);
 	BlockAbilitiesWithTag.AddTag(TAG_STAT_DEAD);
 }
 
@@ -19,27 +20,47 @@ void UGA_Stun::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FG
 	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	
+	bTimerStarted = false;
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
 	
-	if (HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
+	UAbilityTask_PlayMontageAndWait* PlayMontageAndWaitTask = 
+		UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None,StunMontage, 1, NAME_None);
+	PlayMontageAndWaitTask->OnCompleted.AddDynamic(this, &UGA_Stun::OnMontageCompleted);
+	PlayMontageAndWaitTask->OnInterrupted.AddDynamic(this, &UGA_Stun::OnMontageInterrupted);
+	PlayMontageAndWaitTask->OnCancelled.AddDynamic(this, &UGA_Stun::OnMontageInterrupted);
+	PlayMontageAndWaitTask->ReadyForActivation();
+	
+	if (!bStartTimerOnLoopNotify)
 	{
-		UAbilityTask_PlayMontageAndWait* PlayMontageAndWaitTask = 
-			UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None,StunMontage);
-		PlayMontageAndWaitTask-> OnCompleted.AddDynamic(this,&UGA_Stun::K2_EndAbility);
-		PlayMontageAndWaitTask-> OnCancelled.AddDynamic(this,&UGA_Stun::K2_EndAbility);
-		PlayMontageAndWaitTask-> OnInterrupted.AddDynamic(this,&UGA_Stun::K2_EndAbility);
-		PlayMontageAndWaitTask-> OnBlendOut.AddDynamic(this,&UGA_Stun::K2_EndAbility);
-		PlayMontageAndWaitTask->ReadyForActivation();
-		
-		UAbilityTask_WaitDelay* WaitDelayTask = UAbilityTask_WaitDelay::WaitDelay(this, StunDuration);
-		WaitDelayTask->OnFinish.AddDynamic(this, &UGA_Stun::OnStunTimeFinished);
-		WaitDelayTask->ReadyForActivation();
+		StartStunTimer();
 	}
+}
+
+void UGA_Stun::NotifyLoopStarted()
+{
+	if (bStartTimerOnLoopNotify)
+	{
+		StartStunTimer();
+	}
+}
+
+void UGA_Stun::NotifyFinished()
+{
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
+}
+
+void UGA_Stun::StartStunTimer()
+{
+	if (bTimerStarted) return;
+	bTimerStarted = true;
+
+	UAbilityTask_WaitDelay* DelayTask = UAbilityTask_WaitDelay::WaitDelay(this, StunDuration);
+	DelayTask->OnFinish.AddDynamic(this, &UGA_Stun::OnStunTimeFinished);
+	DelayTask->ReadyForActivation();
 }
 
 void UGA_Stun::OnStunTimeFinished()
@@ -50,8 +71,15 @@ void UGA_Stun::OnStunTimeFinished()
 	}
 }
 
-void UGA_Stun::OnMontageFinished(FGameplayTag EventTag, FGameplayEventData EventData)
+void UGA_Stun::OnMontageCompleted()
 {
-    EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
 }
+
+void UGA_Stun::OnMontageInterrupted()
+{
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, true);
+}
+
+
 

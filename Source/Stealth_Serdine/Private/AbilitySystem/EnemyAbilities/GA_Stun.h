@@ -17,6 +17,8 @@ class UGA_Stun : public UCGameplayAbility
 public:
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	
+	void NotifyLoopStarted();
+	void NotifyFinished();
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Anim Montage")
 	class UAnimMontage* StunMontage;
@@ -27,9 +29,19 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Effect")
 	float StunDuration = 5.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Stun")
+	bool bStartTimerOnLoopNotify = true;
+
+	bool bTimerStarted = false;
+
+	void StartStunTimer();
+
 	UFUNCTION()
 	void OnStunTimeFinished();
-	
+
 	UFUNCTION()
-	void OnMontageFinished(FGameplayTag EventTag, FGameplayEventData EventData);
+	void OnMontageCompleted();
+
+	UFUNCTION()
+	void OnMontageInterrupted();
 };
