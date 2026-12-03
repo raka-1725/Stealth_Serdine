@@ -20,3 +20,4 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ABILITY_WEAPONHELDTYPE_RANGE, "ability.weapon
 
 //Enemy
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_PERCEPTION_TARGET_CHANGE, "enemy.perception.target.change", "enemy target change")
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_ENEMY_ATTACK, "enemy.attack", "enemy attack")
