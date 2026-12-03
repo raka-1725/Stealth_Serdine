@@ -14,7 +14,7 @@ class AGunWeaponBase : public AWeaponTemplate
 {
 	GENERATED_BODY()
 	
-public:
+private:
 	//Muzzle Offset
 	UPROPERTY(EditDefaultsOnly, Category = "Gun")
 	FVector MuzzleOffset = FVector(100.0f, 0.0f, 10.0f);
@@ -27,4 +27,13 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Gun Jamming")
 	int WeaponJammingTarget;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Gun Jamming")
+	class USoundBase* WeaponJamSound;
+	
+	//getters
+public:
+	FVector GetMuzzleOffset(){return MuzzleOffset;}
+	int GetWeaponJamTarget(){return  WeaponJammingTarget;}
+	USoundBase* GetWeaponJamSound(){return WeaponJamSound;}
 };

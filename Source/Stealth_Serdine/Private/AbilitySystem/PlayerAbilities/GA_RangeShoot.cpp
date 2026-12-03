@@ -26,6 +26,10 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
+	
+	if (bool bIsJammed = (FMath::RandRange(0, WeaponJammingTarget + 3) == WeaponJammingTarget)){UE_LOG(LogTemp, Warning, TEXT("Gun Jammed! with Target of %d"), WeaponJammingTarget);
+		return;}
+	
 	ACPlayerCharacter* OwningActor = GetActorForParameters();
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(OwningActor);
@@ -52,11 +56,17 @@ void UGA_RangeShoot::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 
 void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
 {
-	WeaponJammingTarget = GetRelatedGun()->WeaponJammingTarget;
-	AttackSound = GetRelatedGun()->AttackSound;
-	GunEmptySound = GetRelatedGun()->GunEmptySound;
-	EnvironmentalSound = GetRelatedGun()->EnvironmentalSound;
-	MuzzleOffset = GetRelatedGun()->MuzzleOffset;
+	AGunWeaponBase* GunWeaponTemplate = AbilityRelatedGun.GetDefaultObject();
+	if (GunWeaponTemplate)
+	{
+		WeaponJammingTarget = GunWeaponTemplate->GetWeaponJamTarget();
+		AttackSound = GunWeaponTemplate->GetAttackSound();
+		GunEmptySound = GunWeaponTemplate->GetEmptySound();
+		EnvironmentalSound = GunWeaponTemplate->GetEnvironmentalSounds();
+		MuzzleOffset = GunWeaponTemplate->GetMuzzleOffset();
+	
+		GunWeaponTemplate->DestroyConstructedComponents();
+	}
 }
 
 void UGA_RangeShoot::DoDamage(FHitResult HitResult)
