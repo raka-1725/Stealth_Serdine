@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/EnemyAbilities/GA_Attack.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 
 void UGA_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -33,4 +34,20 @@ UAnimMontage* UGA_Attack::GetMontageToPlay() const
 void UGA_Attack::OnMontageCompleted()
 {
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
+}
+
+void UGA_Attack::DoDamage(FGameplayEventData EventData)
+{
+	TArray<FHitResult> HitResults = GetHitResultsFromSweepLocationTargetData(EventData.TargetData, AttachDetectionSweepRadius, ETeamAttitude::Hostile, bShouldDrawDebug);
+	
+	for (const FHitResult& HitResult : HitResults)
+	{
+		//add gameplay effect later
+		
+		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), 
+			GetCurrentActivationInfo(),nullptr,
+			UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
+		
+		UE_LOG(LogTemp, Warning, TEXT("Do damage"))
+	}
 }

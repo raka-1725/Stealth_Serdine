@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
+#include "AbilitySystem/CGameplayAbility.h"
 #include "GA_Attack.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class UGA_Attack : public UGameplayAbility
+class UGA_Attack : public UCGameplayAbility
 {
 	GENERATED_BODY()
 public:
@@ -23,8 +24,14 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Anim Montage")
 	class UAnimMontage* ConfirmKillAttackMontage;
 	
+	UPROPERTY(EditDefaultsOnly)
+	float AttachDetectionSweepRadius = 60.0f;
+
 	UAnimMontage* GetMontageToPlay() const;
 	
 	UFUNCTION()
 	void OnMontageCompleted();
+public:
+	UFUNCTION()
+	void DoDamage(FGameplayEventData EventData);
 };
