@@ -24,15 +24,15 @@ class UGA_RangeShoot : public UCGameplayAbility
 	
 public:
 	UFUNCTION()
-	AGunWeaponBase* GetRelatedGun() const {return AbilityRelatedGun;}
+	TSubclassOf<AGunWeaponBase> GetRelatedGunClass() const {return AbilityRelatedGun;}
 	UFUNCTION()
-	void SetRelatedGun(AGunWeaponBase* Gun) {AbilityRelatedGun = Gun;}
+	void SetRelatedGun(AGunWeaponBase* Gun) {AbilityRelatedGun = Gun->GetClass();}
 	UFUNCTION()
 	void GetAndSetAttachedWeaponValues();
 	
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Gun")
-	AGunWeaponBase* AbilityRelatedGun;
+	TSubclassOf<AGunWeaponBase> AbilityRelatedGun;
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
 	int WeaponJammingTarget;
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
