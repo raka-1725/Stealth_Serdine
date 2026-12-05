@@ -14,6 +14,7 @@
 #include "GenericTeamAgentInterface.h"
 
 #include "GameplayTagContainer.h"
+#include "Abilities/GameplayAbility.h"
 #include "CAIController.generated.h"
 
 UCLASS()
@@ -118,4 +119,11 @@ private:
 	//tags
 	void PawnDeadTagUpdated(const FGameplayTag Tag, int32 NewCount);
 	void PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount);
+public:
+	//Stun
+	UPROPERTY(EditDefaultsOnly, Category = "Stun")
+	TSubclassOf<UGameplayAbility> StunAbilityClass;
+	
+	UFUNCTION(BlueprintCallable, Category = "Stun")
+	void ActivateStun();
 };
