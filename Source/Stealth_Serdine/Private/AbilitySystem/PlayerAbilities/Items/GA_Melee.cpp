@@ -11,9 +11,9 @@
 UGA_Melee::UGA_Melee()
 {
 	AbilityTags.AddTag(TAG_ABILITY_BASICATTACK);
-	
 	SetAssetTags(FGameplayTagContainer(TAG_ABILITY_BASICATTACK));
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_BASICATTACK);
+	ActivationRequiredTags.AddTag(TAG_ABILITY_WEAPONHELDTYPE_MELEE);
 }
 
 void UGA_Melee::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
