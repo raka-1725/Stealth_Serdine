@@ -14,13 +14,17 @@ void UAN_EnemyAttack::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase
 	
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(MeshComp->GetOwner());
 	if (!ASC) return;
-	
+
 	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
 	{
+		UE_LOG(LogTemp, Warning, TEXT("AN_EnemyAttack: spec %s active=%d instance=%s"),
+		  *GetNameSafe(Spec.Ability), Spec.IsActive(), *GetNameSafe(Spec.GetPrimaryInstance()));
+		
 		if (!Spec.IsActive()) continue;
-
+		
 		if (UGA_Attack* Attack = Cast<UGA_Attack>(Spec.GetPrimaryInstance()))
 		{
+			UE_LOG(LogTemp, Warning, TEXT("DO Damage"))
 			Attack->DoDamage(FGameplayEventData());
 			return;
 		}

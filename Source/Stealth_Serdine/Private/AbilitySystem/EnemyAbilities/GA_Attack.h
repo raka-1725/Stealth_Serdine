@@ -15,6 +15,7 @@ class UGA_Attack : public UCGameplayAbility
 {
 	GENERATED_BODY()
 public:
+	UGA_Attack();
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	
 private:
@@ -26,11 +27,19 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly)
 	float AttachDetectionSweepRadius = 60.0f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float AttackReach = 150.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	TSubclassOf<UGameplayEffect> HitEffect;
 
 	UAnimMontage* GetMontageToPlay() const;
-	
+    
 	UFUNCTION()
 	void OnMontageCompleted();
+
+	void ApplyHitEffect(AActor* Victim);
 public:
 	UFUNCTION()
 	void DoDamage(FGameplayEventData EventData);

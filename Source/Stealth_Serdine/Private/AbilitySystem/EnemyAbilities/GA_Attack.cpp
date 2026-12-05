@@ -6,6 +6,12 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 
+UGA_Attack::UGA_Attack()
+{
+	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
+	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalOnly;
+}
+
 void UGA_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
                                  const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
@@ -36,6 +42,7 @@ void UGA_Attack::OnMontageCompleted()
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
 }
 
+
 void UGA_Attack::DoDamage(FGameplayEventData EventData)
 {
 	TArray<FHitResult> HitResults = GetHitResultsFromSweepLocationTargetData(EventData.TargetData, AttachDetectionSweepRadius, ETeamAttitude::Hostile, bShouldDrawDebug);
@@ -48,6 +55,10 @@ void UGA_Attack::DoDamage(FGameplayEventData EventData)
 			GetCurrentActivationInfo(),nullptr,
 			UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
 		
-		UE_LOG(LogTemp, Warning, TEXT("Do damage"))
+		//UE_LOG(LogTemp, Warning, TEXT("Do damage"))
 	}
+}
+void UGA_Attack::ApplyHitEffect(AActor* Victim)
+{
+	
 }
