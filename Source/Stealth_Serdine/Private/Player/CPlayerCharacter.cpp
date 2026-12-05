@@ -45,10 +45,6 @@ ACPlayerCharacter::ACPlayerCharacter()
 	ViewCam->bEnableFirstPersonScale = true;
 	ViewCam->FirstPersonFieldOfView = FirstPersonFieldOfView;
 	ViewCam->FirstPersonScale = FirstPersonScale;
-	
-	HeldWeaponBase = CreateDefaultSubobject<AWeaponTemplate>(TEXT("Held weapon"));
-	FAttachmentTransformRules AttachmentTransformRules = FAttachmentTransformRules(EAttachmentRule::SnapToTarget, true);
-	HeldWeaponBase->AttachToActor(this,AttachmentTransformRules, FName("Gun_Socket"));
 }
 
 void ACPlayerCharacter::PawnClientRestart()
@@ -236,7 +232,11 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 			GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
 		}
 	}
+	
+	if (HeldWeaponBase != nullptr){HeldWeaponBase->Destroy();}
+	FAttachmentTransformRules AttachmentTransformRules = FAttachmentTransformRules(EAttachmentRule::SnapToTarget, true);
 	CurrentWeaponSlot = SlotID;
+	
 	switch (SlotID)
 	{
 	case EWeaponSlot::None:
@@ -276,13 +276,22 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 		HeldWeaponBase = nullptr;
 		break;
 	}
+	
+	if (HeldWeaponBase != nullptr)
+	{
+		HeldWeaponBase->AttachToComponent(GetMesh(), AttachmentTransformRules, FName("Gun_Socket"));
+	}
 }
 
 AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 {
 	if ((WeaponsEquipped.Num() - 1) < slot) {return nullptr;}
 	
-	if (AWeaponTemplate* NewWeapon = WeaponsEquipped[slot].GetDefaultObject()){return NewWeapon;}
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.Owner = this;
+	
+	if (AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponsEquipped[slot], SpawnParameters))
+		{return NewWeapon;}
 	
 	return nullptr;
 }

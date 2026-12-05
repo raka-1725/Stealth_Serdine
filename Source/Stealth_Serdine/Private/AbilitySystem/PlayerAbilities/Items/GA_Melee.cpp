@@ -1,0 +1,62 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "AbilitySystem/PlayerAbilities/Items/GA_Melee.h"
+
+#include "AbilitySystemBlueprintLibrary.h"
+#include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
+#include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
+#include "AbilitySystem/CAbilitySystemTags.h"
+
+UGA_Melee::UGA_Melee()
+{
+	AbilityTags.AddTag(TAG_ABILITY_BASICATTACK);
+	
+	SetAssetTags(FGameplayTagContainer(TAG_ABILITY_BASICATTACK));
+	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_BASICATTACK);
+}
+
+void UGA_Melee::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+{
+	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		return;
+	}
+	
+	NextComboName = NAME_None;
+	
+	if (HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
+	{
+		UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, ComboMontage);
+		
+		PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_Melee::K2_EndAbility);
+		PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_Melee::K2_EndAbility);
+		PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_Melee::K2_EndAbility);
+		PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_Melee::K2_EndAbility);
+		
+		PlayMontageAndWait->ReadyForActivation();
+	}
+	
+	if (K2_HasAuthority())
+	{
+		UAbilityTask_WaitGameplayEvent* WaitDamageEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, TAG_ABILITY_BASICATTACK);
+		WaitDamageEvent->EventReceived.AddDynamic(this, &UGA_Melee::DoDamage);
+		WaitDamageEvent->ReadyForActivation();
+	}
+}
+
+void UGA_Melee::DoDamage(FGameplayEventData EventData)
+{
+	TArray<FHitResult> HitResults = GetHitResultsFromSweepLocationTargetData(EventData.TargetData, AttachDetectionSweepRadius, ETeamAttitude::Hostile, bShouldDrawDebug);
+	for (const FHitResult& HitResult : HitResults)
+	{
+		TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
+		FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
+		FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+		EffectContextHandle.AddHitResult(HitResult);
+		EffectSpecHandle.Data->SetContext(EffectContextHandle);
+		
+		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
+	}
+}
