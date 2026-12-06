@@ -125,5 +125,12 @@ public:
 	TSubclassOf<UGameplayAbility> StunAbilityClass;
 	
 	UFUNCTION(BlueprintCallable, Category = "Stun")
-	void ActivateStun();
+	bool ActivateStun();
+	
+	//Attack
+	UPROPERTY(EditDefaultsOnly, Category = "Attack")
+	TSubclassOf<UGameplayAbility> AttackAbilityClass;
+	
+	UFUNCTION(BlueprintCallable, Category = "Attack")
+	bool ActivateAttack();
 };

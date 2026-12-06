@@ -11,8 +11,6 @@ void UAN_Stun::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Anima
 {
 	Super::Notify(MeshComp, Animation, EventReference);
 
-	if (!MeshComp || !MeshComp->GetOwner()) return;
-
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(MeshComp->GetOwner());
 	if (!ASC) return;
 

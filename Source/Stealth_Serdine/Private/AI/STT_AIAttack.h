@@ -16,7 +16,7 @@ struct FAIAttackInstanceData
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, Category = "Context")
-	TObjectPtr<AAIController> Controller;
+	TObjectPtr<ACAIController> Controller;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<AActor> Target;
@@ -71,7 +71,9 @@ struct FSTT_AIAttack : public FStateTreeTaskCommonBase
 		FInstanceDataType& Data = Context.GetInstanceData(*this);
 		APawn* Pawn = Data.Controller ? Data.Controller->GetPawn() : nullptr;
 		if (!Pawn || !Data.Target) return EStateTreeRunStatus::Failed;
-
+		
+		Data.TimeSinceAttack += DeltaTime;
+		
 		const float Dist = FVector::Dist(Pawn->GetActorLocation(), Data.Target->GetActorLocation());
 		if (Dist > Data.AttackRange * Data.RangeTolerance)
 		{
@@ -82,8 +84,10 @@ struct FSTT_AIAttack : public FStateTreeTaskCommonBase
 		{
 			if (UAbilitySystemComponent* ASC = Cast<ACCharacter>(Data.Target)->GetAbilitySystemComponent())
 			{
-				if (ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(Data.AbilityTag)))
+				//UE_LOG(LogTemp, Warning, TEXT("Enemy Attack"));
+				if (Data.Controller->ActivateAttack())
 				{
+					//UE_LOG(LogTemp, Warning, TEXT("Enemy Attack try activate with tag"));
 					Data.TimeSinceAttack = 0.0f;
 				}
 			}
