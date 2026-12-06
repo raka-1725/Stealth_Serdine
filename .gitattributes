@@ -8,3 +8,17 @@ Content/Monsters_Underwater_Pack/**/*.umap filter= diff= merge= -text
 Content/YI_NPC/** filter=lfs diff=lfs merge=lfs -text
 Content/YI_NPC/**/BP_* filter= diff= merge= -text
 Content/YI_NPC/**/*.umap filter= diff= merge= -text
+
+
+Content/Docks/** filter=lfs diff=lfs merge=lfs -text
+Content/Docks/**/BP_* filter= diff= merge= -text
+Content/Docks/**/*.umap filter= diff= merge= -text
+
+
+/Game/Dockhouse/** filter=lfs diff=lfs merge=lfs -text
+/Game/Dockhouse/**/BP_* filter= diff= merge= -text
+/Game/Dockhouse/**/*.umap filter= diff= merge= -text
+
+/Game/Fab/** filter=lfs diff=lfs merge=lfs -text
+/Game/Fab/**/BP_* filter= diff= merge= -text
+/Game/Fab/**/*.umap filter= diff= merge= -text
