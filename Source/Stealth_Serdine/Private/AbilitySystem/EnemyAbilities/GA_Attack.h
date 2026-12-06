@@ -33,13 +33,16 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Damage")
 	TSubclassOf<UGameplayEffect> HitEffect;
-
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	FGameplayTag DeadTag;
+	
 	UAnimMontage* GetMontageToPlay() const;
     
 	UFUNCTION()
 	void OnMontageCompleted();
 
-	void ApplyHitEffect(AActor* Victim);
+	void ApplyHitEffect(AActor* TargetActor);
 public:
 	UFUNCTION()
 	void DoDamage(FGameplayEventData EventData);
