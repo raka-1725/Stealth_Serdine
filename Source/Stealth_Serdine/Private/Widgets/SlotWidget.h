@@ -1,0 +1,54 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameplayAbilitySpec.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/IUserObjectListEntry.h"
+#include "SlotWidget.generated.h"
+
+USTRUCT(BlueprintType)
+struct FAbilityWidgetData : public FTableRowBase
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<class UGameplayAbility> AbilityClass;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName AbilityName;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSoftObjectPtr<UTexture2D> Icon;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FText Description;
+};
+/**
+ * 
+ */
+UCLASS()
+class USlotWidget : public UUserWidget
+{
+	GENERATED_BODY()
+public:
+	virtual void NativeConstruct() override;
+	
+	virtual void NativeOnListItemObjectSet(UObject* ListItemObject);
+	void ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData);
+	
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Widget")
+	FName IconTextureParamName = "Icon";
+	
+	UPROPERTY(meta=(BindWidget))
+	class UImage* Icon;
+	
+	
+	UPROPERTY()
+	const class UGameplayAbility* CachedAbilityCDO;
+	
+	void AbilityCommitted(UGameplayAbility* Ability);
+	
+	
+};
