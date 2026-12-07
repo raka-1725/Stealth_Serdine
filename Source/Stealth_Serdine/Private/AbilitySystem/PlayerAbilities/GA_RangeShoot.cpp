@@ -71,18 +71,6 @@ void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
 
 void UGA_RangeShoot::DoDamage(FHitResult HitResult)
 {
-	bool test = false; //delete
-	if (test)
-	{
-		//Make it so it only does this with the enemy AI. Need to ask about that.
-		TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
-		FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
-		FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
-		EffectContextHandle.AddHitResult(HitResult);
-		EffectSpecHandle.Data->SetContext(EffectContextHandle);
-		
-		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
-	}
 	if (HitResult.GetActor())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Hit Result name is: %s"), *HitResult.GetActor()->GetName());
@@ -91,6 +79,14 @@ void UGA_RangeShoot::DoDamage(FHitResult HitResult)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Has AI Controller, thus is enemy"));
 		}
+		TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
+		FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
+		FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+		EffectContextHandle.AddHitResult(HitResult);
+		EffectSpecHandle.Data->SetContext(EffectContextHandle);
+		
+		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), 
+			EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
 	}
 	K2_EndAbility();
 }
