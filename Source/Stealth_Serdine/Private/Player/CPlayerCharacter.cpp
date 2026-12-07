@@ -168,12 +168,12 @@ void ACPlayerCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
 	if (bIsCrawling)
 	{
-		LerpCameraToLocalOffsetLocation(CameraCrawlLocationOffset);
+		//LerpCameraToLocalOffsetLocation(CameraCrawlLocationOffset);
 		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, -10);
 	}
 	else
 	{
-		LerpCameraToLocalOffsetLocation(FVector::ZeroVector);
+		//LerpCameraToLocalOffsetLocation(FVector::ZeroVector);
 		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
 	}
 	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
@@ -237,8 +237,13 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 			GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
 		}
 	}
+		
+	if (HeldWeaponBase)
+	{
+		HeldWeaponBase->OnUnEquipped(this);
+		HeldWeaponBase->Destroy();
+	}
 	
-	if (HeldWeaponBase != nullptr){HeldWeaponBase->Destroy();}
 	FAttachmentTransformRules AttachmentTransformRules = FAttachmentTransformRules(EAttachmentRule::SnapToTarget, true);
 	CurrentWeaponSlot = SlotID;
 	
@@ -292,10 +297,6 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 {
 	if ((WeaponsEquipped.Num() - 1) < slot) {return nullptr;}
 	
-	if (HeldWeaponBase)
-	{
-		HeldWeaponBase->OnUnEquipped(this);
-	}
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.Owner = this;
 	AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponsEquipped[slot], SpawnParameters);
