@@ -6,6 +6,7 @@
 #include "GameplayAbilitySpec.h"
 #include "AbilitySystem/CAbilityInputID.h"
 #include "Blueprint/UserWidget.h"
+#include "Styling/SlateColor.h"
 #include "Blueprint/IUserObjectListEntry.h"
 #include "SlotWidget.generated.h"
 
@@ -57,4 +58,11 @@ private:
 	
 	void AbilityCommitted(UGameplayAbility* Ability);
 	
+	
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
+	FSlateColor WeaponSelectedColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
+	FSlateColor WeaponSlotNormalColor;
 };

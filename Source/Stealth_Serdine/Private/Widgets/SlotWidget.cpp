@@ -16,6 +16,8 @@ void USlotWidget::NativeConstruct()
 	{
 		OwnerASC->AbilityCommittedCallbacks.AddUObject(this, &USlotWidget::AbilityCommitted);
 	}
+	
+	Icon->SetBrushTintColor(WeaponSelectedColor);
 }
 
 void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
@@ -72,3 +74,4 @@ void USlotWidget::AbilityCommitted(UGameplayAbility* Ability)
 	}
 }
 
+void 

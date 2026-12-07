@@ -32,8 +32,8 @@ void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 		
 		if (Data->InputID == ECAbilityInputID::Range)
 		{
-			//UGA_RangeShoot* RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass);
-			//UE_LOG(LogTemp, Warning, TEXT("Range Ability Class: %p"), RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass));
+			UGA_RangeShoot* RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass);
+			UE_LOG(LogTemp, Warning, TEXT("Range Ability Class: %p"), RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass));
 			//implement maxcount
 			int max = 8;
 			//int Max = RangeAbility->GetRelatedGunClass()->AmmoSize;

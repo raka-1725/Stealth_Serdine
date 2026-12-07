@@ -28,4 +28,5 @@ private:
 	
 	UPROPERTY()
 	const class UCAbilitySystemComponent* OwnerAbilitySystemComponent;
+	
 };
