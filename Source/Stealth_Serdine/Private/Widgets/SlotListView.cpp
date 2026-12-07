@@ -17,5 +17,22 @@ void USlotListView::NativeOnEntryGenerated(UUserWidget* EntryWidget)
 	Super::NativeOnEntryGenerated(EntryWidget);
 	
 	USlotWidget* SlotWidget = Cast<USlotWidget>(EntryWidget);
+	if (SlotWidget)
+	{
+		SlotWidget->ConfigureWithWidgetData(FindWidgetDataForAbility(SlotWidget->GetListItem()->GetClass()));
+	}
 }
 
+const struct FAbilityWidgetData* USlotListView::FindWidgetDataForAbility(
+	const TSubclassOf<UGameplayAbility>& AbilityClass) const
+{
+	if (!DataTable) return nullptr;
+	
+	for (auto& AbilityWidgetDataPair : DataTable->GetRowMap())
+	{
+		const FAbilityWidgetData* WidgetData = DataTable->FindRow<struct FAbilityWidgetData>(AbilityWidgetDataPair.Key, "" );
+		if (WidgetData->AbilityClass == AbilityClass) return WidgetData;
+	}
+	
+	return nullptr;
+}

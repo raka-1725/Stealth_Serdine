@@ -28,7 +28,7 @@ struct FAbilityWidgetData : public FTableRowBase
  * 
  */
 UCLASS()
-class USlotWidget : public UUserWidget
+class USlotWidget : public UUserWidget, public IUserObjectListEntry
 {
 	GENERATED_BODY()
 public:

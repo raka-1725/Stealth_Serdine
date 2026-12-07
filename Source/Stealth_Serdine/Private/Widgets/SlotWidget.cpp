@@ -19,13 +19,11 @@ void USlotWidget::NativeConstruct()
 
 void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
 {
-	//IUserObjectListEntry::NativeOnListItemObjectSet(ListItemObject);
+	IUserObjectListEntry::NativeOnListItemObjectSet(ListItemObject);
 	UE_LOG(LogTemp, Warning, TEXT("AbilityGuage created for ability : %s"), *(ListItemObject->GetName()));
 	CachedAbilityCDO = Cast<UGameplayAbility>(ListItemObject);
 }
-
-void USlotWidget::ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData
-	)
+void USlotWidget::ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData)
 {
 	if(Icon && SlotWidgetData)
 	{

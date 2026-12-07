@@ -3,11 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Abilities/GameplayAbility.h"
 #include "Components/ListView.h"
 #include "AbilitySystem/CAbilityInputID.h"
 #include "SlotListView.generated.h"
 
+class UGameplayAbility;
 /**
  * 
  */
@@ -22,4 +22,6 @@ public:
 private:
 	UPROPERTY(EditAnywhere, Category = "Data")
 	UDataTable* DataTable;
+	
+	const struct FAbilityWidgetData* FindWidgetDataForAbility(const TSubclassOf<UGameplayAbility>& AbilityClass) const;
 };
