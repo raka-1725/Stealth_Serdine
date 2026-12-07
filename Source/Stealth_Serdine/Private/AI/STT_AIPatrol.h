@@ -139,7 +139,7 @@ struct FSTT_AIPatrol : public FStateTreeTaskCommonBase
 private:
 	static void BeginTurn(FInstanceDataType& Data)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Turn init"))
+		//UE_LOG(LogTemp, Warning, TEXT("Turn init"))
 		APawn* Pawn = Data.Controller ? Data.Controller->GetPawn() : nullptr;
 		if (!Pawn) return;
 

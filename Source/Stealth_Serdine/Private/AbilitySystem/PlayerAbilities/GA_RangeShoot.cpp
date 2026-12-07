@@ -69,6 +69,11 @@ void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
 	}
 }
 
+const int UGA_RangeShoot::GetCurrentAmmo() const
+{
+	return WeaponJammingCurrent;
+}
+
 void UGA_RangeShoot::DoDamage(FHitResult HitResult)
 {
 	if (HitResult.GetActor())

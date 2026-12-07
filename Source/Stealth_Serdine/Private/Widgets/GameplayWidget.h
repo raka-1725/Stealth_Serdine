@@ -18,9 +18,13 @@ class UGameplayWidget : public UUserWidget
 public:
 	virtual void NativeConstruct() override;
 	void InitializeWidget(UDataTable* AbilityDataTable);
+	void UpdateAmmoWidget(int CurrentCount, int MaxCount);
 private:
 	UPROPERTY(meta=(BindWidget))
 	class USlotListView* SlotListView;
+	
+	UPROPERTY(meta=(BindWidget))
+	class UAmmoCountWidget* AmmoCountWidget;
 	
 	UPROPERTY()
 	const class UCAbilitySystemComponent* OwnerAbilitySystemComponent;

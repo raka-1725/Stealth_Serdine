@@ -29,6 +29,8 @@ public:
 	void SetRelatedGun(AGunWeaponBase* Gun) {AbilityRelatedGun = Gun->GetClass();}
 	UFUNCTION()
 	void GetAndSetAttachedWeaponValues();
+	UFUNCTION()
+	const int GetCurrentAmmo() const;
 	
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Gun")
