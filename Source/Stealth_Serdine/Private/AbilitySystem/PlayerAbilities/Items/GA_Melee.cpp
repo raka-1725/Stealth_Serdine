@@ -7,6 +7,7 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
+#include "AI/CAIController.h"
 
 UGA_Melee::UGA_Melee()
 {
@@ -51,12 +52,22 @@ void UGA_Melee::DoDamage(FGameplayEventData EventData)
 	TArray<FHitResult> HitResults = GetHitResultsFromSweepLocationTargetData(EventData.TargetData, AttachDetectionSweepRadius, ETeamAttitude::Hostile, bShouldDrawDebug);
 	for (const FHitResult& HitResult : HitResults)
 	{
-		TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
-		FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
-		FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
-		EffectContextHandle.AddHitResult(HitResult);
-		EffectSpecHandle.Data->SetContext(EffectContextHandle);
+		if (HitResult.GetActor())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Hit Result name is: %s"), *HitResult.GetActor()->GetName());
+			//No Team right now, so this doesn't work. Check if it's an enemy character
+			if (ACAIController* AIController = Cast<ACAIController>(HitResult.GetActor()->GetInstigatorController()))
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Has AI Controller, thus is enemy"));
+			}
+			TSubclassOf<UGameplayEffect> DamageEffect = DefaultDamageEffect;
+			FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
+			FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+			EffectContextHandle.AddHitResult(HitResult);
+			EffectSpecHandle.Data->SetContext(EffectContextHandle);
 		
-		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
+			ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), 
+				EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
+		}
 	}
 }

@@ -287,11 +287,18 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 {
 	if ((WeaponsEquipped.Num() - 1) < slot) {return nullptr;}
 	
+	if (HeldWeaponBase)
+	{
+		HeldWeaponBase->OnUnEquipped(this);
+	}
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.Owner = this;
-	
-	if (AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponsEquipped[slot], SpawnParameters))
-		{return NewWeapon;}
+	AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponsEquipped[slot], SpawnParameters);
+	if (NewWeapon)
+		{
+			NewWeapon->OnEquipped(this);
+			return NewWeapon;
+		}
 	
 	return nullptr;
 }

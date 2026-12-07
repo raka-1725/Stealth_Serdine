@@ -4,6 +4,7 @@
 #include "Player/Weapons/WeaponTemplate.h"
 
 #include "AbilitySystemComponent.h"
+#include "Animation/CAnimInstance.h"
 #include "Player/CPlayerCharacter.h"
 
 // Sets default values
@@ -39,6 +40,12 @@ void AWeaponTemplate::OnEquipped(AActor* OwnerActor)
 		for (const TPair<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& GivenAbilityPair :GrantedGameplayAbilities)
 		{
 			GrantedAbilitiesHandle.Add(OwnerASC->GiveAbility(FGameplayAbilitySpec(GivenAbilityPair.Value, 1, (int32)GivenAbilityPair.Key)));
+		}
+		
+		if (AnimationBlueprint)
+		{
+			PlayerCharacter->GetMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
+			PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
 		}
 	}
 }
