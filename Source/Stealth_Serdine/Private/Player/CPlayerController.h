@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GenericTeamAgentInterface.h"
 #include "GameFramework/PlayerController.h"
+#include "Widgets/PauseMenu.h"
 #include "CPlayerController.generated.h"
 
 /**
@@ -42,15 +43,22 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Widget")
 	TSubclassOf<class UGameplayWidget> GameplayWidgetClass;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Widget")
+	TSubclassOf<class UPauseMenu> PauseWidgetClass;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
 	UDataTable* AbilityDataTable;
 	
 	UPROPERTY()
 	UGameplayWidget* GameplayWidget;
 	
+	UPROPERTY()
+	UPauseMenu* PauseWidget;
+	
 	void SpawnGameplayWidget();
-	
-	
+public:
+	void SpawnPauseWidget();
+	void RemovePauseWidget();
 	
 	
 };

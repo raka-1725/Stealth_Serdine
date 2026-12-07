@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "CPlayerCharacter.h"
+#include "Kismet/GameplayStatics.h"
 #include "Widgets/GameplayWidget.h"
 #include "Widgets/SlotWidget.h"
 
@@ -45,4 +46,22 @@ void ACPlayerController::SpawnGameplayWidget()
 	GameplayWidget = CreateWidget<UGameplayWidget>(this, GameplayWidgetClass);
 	GameplayWidget->AddToViewport();
 	GameplayWidget->InitializeWidget(AbilityDataTable);
+}
+
+void ACPlayerController::SpawnPauseWidget()
+{
+	PauseWidget = CreateWidget<UPauseMenu>(this, PauseWidgetClass);
+	PauseWidget->AddToViewport();
+	
+	UGameplayStatics::SetGamePaused(GetWorld(), true);
+	
+}
+
+void ACPlayerController::RemovePauseWidget()
+{
+	UGameplayStatics::SetViewportMouseCaptureMode(GetWorld(), EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown);
+	
+	PauseWidget->RemoveFromViewport();
+	
+	UGameplayStatics::SetGamePaused(GetWorld(), false);
 }

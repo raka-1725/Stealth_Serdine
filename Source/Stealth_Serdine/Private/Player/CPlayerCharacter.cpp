@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "CPlayerCameraManager.h"
+#include "CPlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -73,7 +74,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		EnhancedInputComponent->BindAction(LookInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleLookInput);
 		EnhancedInputComponent->BindAction(MoveInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleMoveInput);
 		EnhancedInputComponent->BindAction(ChangeActiveEquipped, ETriggerEvent::Started, this, &ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons);
-		EnhancedInputComponent->BindAction(PauseInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::PauseTriggered);
+		EnhancedInputComponent->BindAction(PauseInputAction, ETriggerEvent::Started, this, &ACPlayerCharacter::PauseTriggered);
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
@@ -312,10 +313,24 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 
 void ACPlayerCharacter::PauseTriggered()
 {
+	UE_LOG(LogTemp, Warning, TEXT("Pause Triggered"));
+	PauseInputAction->bTriggerWhenPaused = true;
 	if (!bPaused)
 	{
 		bPaused = true;
 		
+		ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
 		
+		PlayerController->SpawnPauseWidget();
+		PlayerController->SetShowMouseCursor(true);
+	}
+	else
+	{
+		bPaused = false;
+		
+		ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
+		
+		PlayerController->RemovePauseWidget();
+		PlayerController->SetShowMouseCursor(false);
 	}
 }
