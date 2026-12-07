@@ -4,6 +4,7 @@
 #include "Player/CPlayerController.h"
 
 #include "CPlayerCharacter.h"
+#include "Widgets/GameplayWidget.h"
 
 void ACPlayerController::OnPossess(APawn* NewPawn)
 {
@@ -18,6 +19,7 @@ void ACPlayerController::OnPossess(APawn* NewPawn)
 	{
 		//CPlayerCharacter->ServerSideInit();
 		CPlayerCharacter->SetGenericTeamId(GetGenericTeamId());
+		SpawnGameplayWidget();
 	}
 }
 
@@ -29,4 +31,14 @@ void ACPlayerController::SetGenericTeamId(const FGenericTeamId& TeamID)
 FGenericTeamId ACPlayerController::GetGenericTeamId() const
 {
 	return TeamId;
+}
+
+void ACPlayerController::SpawnGameplayWidget()
+{
+	if (!IsLocalPlayerController()) return;
+	if (!GameplayWidgetClass) return;
+	
+	GameplayWidget = CreateWidget<UGameplayWidget>(this, GameplayWidgetClass);
+	GameplayWidget->AddToViewport();
+	GameplayWidget->InitializedWithAbilities(CPlayerCharacter->GetInitialAbilities());
 }

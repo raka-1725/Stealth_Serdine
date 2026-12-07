@@ -33,4 +33,17 @@ private:
 	UPROPERTY()
 	FGenericTeamId TeamId;
 	
+	
+	//-----------------
+	// Widget
+	//-----------------
+
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Widget")
+	TSubclassOf<class UGameplayWidget> GameplayWidgetClass;
+	
+	UPROPERTY()
+	UGameplayWidget* GameplayWidget;
+	
+	void SpawnGameplayWidget();
 };

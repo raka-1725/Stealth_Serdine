@@ -36,4 +36,6 @@ public:
 	void ApplyInitialEffects();
 	UFUNCTION()
 	void GiveInitialAbilities();
+	
+	const TMap<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& GetInitialAbilities() const;
 };
