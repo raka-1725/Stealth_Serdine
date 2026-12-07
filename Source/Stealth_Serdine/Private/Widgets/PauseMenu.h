@@ -17,16 +17,10 @@ class UPauseMenu : public UUserWidget
 	GENERATED_BODY()
 	
 	UPROPERTY(meta=(BindWidget))
-	UTextBlock* Text;
+	UButton* Resume_Button;
 	
 	UPROPERTY(meta=(BindWidget))
-	UImage* background;
-	
-	UPROPERTY(meta=(BindWidget))
-	UButton* ResumeButton;
-	
-	UPROPERTY(meta=(BindWidget))
-	UButton* QuitButton;
+	UButton* Quit_Button;
 	
 	
 	private:

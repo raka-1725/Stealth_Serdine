@@ -9,8 +9,8 @@ void UPauseMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
 	
-	ResumeButton->OnClicked.AddDynamic(this, &UPauseMenu::OnResumeClicked);
-	QuitButton->OnClicked.AddDynamic(this, &UPauseMenu::OnQuitClicked);
+	Resume_Button->OnClicked.AddDynamic(this, &UPauseMenu::OnResumeClicked);
+	Quit_Button->OnClicked.AddDynamic(this, &UPauseMenu::OnQuitClicked);
 }
 
 void UPauseMenu::OnResumeClicked()
