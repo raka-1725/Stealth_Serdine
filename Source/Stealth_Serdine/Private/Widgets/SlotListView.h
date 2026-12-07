@@ -16,12 +16,12 @@ class USlotListView : public UListView
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeOnEntryGenerated(UUserWidget* EntryWidget) override;
 	void ConfigureAbilities(const TMap<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& Abilities);
+	
+	const struct FAbilityWidgetData* FindWidgetDataForAbility(const TSubclassOf<UGameplayAbility>& AbilityClass) const;
 	
 private:
 	UPROPERTY(EditAnywhere, Category = "Data")
 	UDataTable* DataTable;
 	
-	const struct FAbilityWidgetData* FindWidgetDataForAbility(const TSubclassOf<UGameplayAbility>& AbilityClass) const;
 };

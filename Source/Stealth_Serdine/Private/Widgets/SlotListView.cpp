@@ -12,16 +12,6 @@ void USlotListView::ConfigureAbilities(const TMap<ECAbilityInputID, TSubclassOf<
 		AddItem(Pair.Value->GetDefaultObject());
 	}
 }
-void USlotListView::NativeOnEntryGenerated(UUserWidget* EntryWidget)
-{
-	Super::NativeOnEntryGenerated(EntryWidget);
-	
-	USlotWidget* SlotWidget = Cast<USlotWidget>(EntryWidget);
-	if (SlotWidget)
-	{
-		SlotWidget->ConfigureWithWidgetData(FindWidgetDataForAbility(SlotWidget->GetListItem()->GetClass()));
-	}
-}
 
 const struct FAbilityWidgetData* USlotListView::FindWidgetDataForAbility(
 	const TSubclassOf<UGameplayAbility>& AbilityClass) const

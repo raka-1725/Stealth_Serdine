@@ -34,7 +34,7 @@ class USlotWidget : public UUserWidget, public IUserObjectListEntry
 public:
 	virtual void NativeConstruct() override;
 	
-	virtual void NativeOnListItemObjectSet(UObject* ListItemObject);
+	virtual void NativeOnListItemObjectSet(UObject* ListItemObject) override;
 	void ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData);
 	
 private:
@@ -49,6 +49,5 @@ private:
 	const class UGameplayAbility* CachedAbilityCDO;
 	
 	void AbilityCommitted(UGameplayAbility* Ability);
-	
 	
 };
