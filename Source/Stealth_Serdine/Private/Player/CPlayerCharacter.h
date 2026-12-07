@@ -75,11 +75,16 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	class UInputAction* ChangeActiveEquipped;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	class UInputAction* InteractInputAction;
+	
 	void HandleAbilityInputAction(const struct FInputActionValue& InputActionValue, ECAbilityInputID InputID);
 
 	void HandleLookInput(const struct FInputActionValue& InputActionValue); 
 	
 	void HandleMoveInput(const struct FInputActionValue& InputActionValue);
+	
+	void HandleInteractInput(const struct FInputActionValue& InputActionValue);
 	
 public:
 	FVector GetRightDirection() const; 
@@ -166,7 +171,10 @@ private:
 	TObjectPtr<class AWeaponTemplate> HeldWeaponBase;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	TArray<TSubclassOf<AWeaponTemplate>> WeaponsEquipped;
+	TSet<TSubclassOf<AWeaponTemplate>> WeaponsEquipped;
 	
 	AWeaponTemplate* EquipWeapon(int slot);
+	
+	UPROPERTY()
+	int CapsuleCachedHalfHeight;
 };

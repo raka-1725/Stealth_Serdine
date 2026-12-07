@@ -11,6 +11,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
+#include "AbilitySystem/CAttributeSet.h"
+#include "Components/CapsuleComponent.h"
 #include "DSP/AudioDebuggingUtilities.h"
 #include "Kismet/GameplayStatics.h"
 #include "Stealth_Serdine/Stealth_Serdine.h"
@@ -63,6 +65,8 @@ void ACPlayerCharacter::PawnClientRestart()
 	// Make the 3rd-person mesh cast a shadow
 	GetMesh()->CastShadow = true;
 	GetMesh()->bCastHiddenShadow = true;
+	
+	GetFirstPersonMesh()->SetLeaderPoseComponent(GetMesh());
 }
 
 void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) 
@@ -73,6 +77,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		EnhancedInputComponent->BindAction(LookInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleLookInput);
 		EnhancedInputComponent->BindAction(MoveInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleMoveInput);
 		EnhancedInputComponent->BindAction(ChangeActiveEquipped, ETriggerEvent::Started, this, &ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons);
+		EnhancedInputComponent->BindAction(InteractInputAction, ETriggerEvent::Completed, this, &ACPlayerCharacter::HandleInteractInput);
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
@@ -91,6 +96,7 @@ void ACPlayerCharacter::BeginPlay()
 	Super::BeginPlay();
 	PlayerCameraManager = Cast<ACPlayerCameraManager>(UGameplayStatics::GetPlayerCameraManager(this,0));
 	PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
+	CapsuleCachedHalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 }
 
 void ACPlayerCharacter::HandleAbilityInputAction(const struct FInputActionValue& InputActionValue,
@@ -121,6 +127,11 @@ void ACPlayerCharacter::HandleMoveInput(const FInputActionValue& InputActionValu
 	InputAction.Normalize();
 
 	AddMovementInput(GetMoveFwdDirection() * InputAction.Y + GetRightDirection() * InputAction.X);
+}
+
+void ACPlayerCharacter::HandleInteractInput(const struct FInputActionValue& InputActionValue)
+{
+	//Implement Interact here
 }
 
 FVector ACPlayerCharacter::GetRightDirection() const
@@ -166,18 +177,21 @@ void ACPlayerCharacter::OnAimStatChanged(bool bNewIsAiming)
 
 void ACPlayerCharacter::OnCrawlStateChanged(bool bIsCrawling)
 {
+	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
+	GetCharacterMovement()->Crouch();
 	if (bIsCrawling)
 	{
 		//LerpCameraToLocalOffsetLocation(CameraCrawlLocationOffset);
+		GetCapsuleComponent()->SetCapsuleHalfHeight(CapsuleCachedHalfHeight/4);
 		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, -10);
 	}
 	else
 	{
 		//LerpCameraToLocalOffsetLocation(FVector::ZeroVector);
+		GetCapsuleComponent()->SetCapsuleHalfHeight(CapsuleCachedHalfHeight);
 		PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
 	}
-	GetCharacterMovement()->bWantsToCrouch = bIsCrawling;
-	GetCharacterMovement()->Crouch();
+
 }
 
 void ACPlayerCharacter::OnSprintStateChanged(bool bIsSprinting)
@@ -299,7 +313,9 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 	
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.Owner = this;
-	AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponsEquipped[slot], SpawnParameters);
+	TArray<TSubclassOf<AWeaponTemplate>> WeaponArray = WeaponsEquipped.Array();
+	
+	AWeaponTemplate* NewWeapon = GetWorld()->SpawnActor<AWeaponTemplate>(WeaponArray[slot], SpawnParameters);
 	if (NewWeapon)
 		{
 			NewWeapon->OnEquipped(this);
