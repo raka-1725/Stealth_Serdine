@@ -52,9 +52,15 @@ void AWeaponTemplate::OnEquipped(AActor* OwnerActor)
 
 void AWeaponTemplate::OnUnEquipped(AActor* OwnerActor)
 {
+	UE_LOG(LogTemp, Warning, TEXT("Unequipping Item"));
 	ACPlayerCharacter* PlayerCharacter = Cast<ACPlayerCharacter>(OwnerActor);
 	if (PlayerCharacter)
 	{
+		if (AnimationBlueprint)
+		{
+			PlayerCharacter->GetMesh()->GetAnimInstance()->UnlinkAnimClassLayers(AnimationBlueprint);
+			PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->UnlinkAnimClassLayers(AnimationBlueprint);
+		}
 		UAbilitySystemComponent* OwnerASC = PlayerCharacter->GetAbilitySystemComponent();
 		for (FGameplayAbilitySpecHandle Handle : GrantedAbilitiesHandle)
 		{
