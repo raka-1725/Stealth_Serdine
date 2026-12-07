@@ -42,8 +42,13 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Widget")
 	TSubclassOf<class UGameplayWidget> GameplayWidgetClass;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Data")
+	UDataTable* AbilityDataTable;
+	
 	UPROPERTY()
 	UGameplayWidget* GameplayWidget;
 	
 	void SpawnGameplayWidget();
+	
+	
 };

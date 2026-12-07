@@ -18,11 +18,23 @@ const struct FAbilityWidgetData* USlotListView::FindWidgetDataForAbility(
 {
 	if (!DataTable) return nullptr;
 	
-	for (auto& AbilityWidgetDataPair : DataTable->GetRowMap())
+	TArray<FAbilityWidgetData*> Rows; 
+	DataTable->GetAllRows<FAbilityWidgetData>(TEXT("FindWidgetDataForAbility"),Rows);
+	
+	for (const FAbilityWidgetData* WidgetData : Rows)
 	{
-		const FAbilityWidgetData* WidgetData = DataTable->FindRow<struct FAbilityWidgetData>(AbilityWidgetDataPair.Key, "" );
-		if (WidgetData->AbilityClass == AbilityClass) return WidgetData;
+		if (!WidgetData)
+		{
+			continue;
+		}
+
+		if (WidgetData->AbilityClass == AbilityClass)
+		{
+			return WidgetData;
+		}
 	}
+	
+	UE_LOG(LogTemp,Warning,TEXT("No widget data found for ability class: %s"),*GetNameSafe(AbilityClass.Get()));
 	
 	return nullptr;
 }

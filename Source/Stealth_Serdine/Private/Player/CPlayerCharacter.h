@@ -138,7 +138,9 @@ private:
 	//--------------------------------------------------------------------//
 	//                               Weapons                              //
 	//--------------------------------------------------------------------//
-	
+public:
+	UFUNCTION()
+	FGameplayTagContainer GetWeaponSlotTags() const;
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TMap<EWeaponSlot, class UInputAction*> WeaponSlotSelectionInputActions;

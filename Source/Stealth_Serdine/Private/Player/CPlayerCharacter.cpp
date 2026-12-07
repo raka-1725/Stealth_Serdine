@@ -199,8 +199,13 @@ void ACPlayerCharacter::OnCrouchStateChanged(bool bIsCrouching)
 	GetCharacterMovement()->Crouch();
 }
 
+FGameplayTagContainer ACPlayerCharacter::GetWeaponSlotTags() const
+{
+	return SlotTags;
+}
+
 void ACPlayerCharacter::HandleWeaponSlotInputAction(const struct FInputActionValue& InputActionValue,
-	EWeaponSlot SlotID)
+                                                    EWeaponSlot SlotID)
 {
 	CurrentWeaponSlot = SlotID;
 	SetCurrentWeaponSlot(CurrentWeaponSlot);

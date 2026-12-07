@@ -28,14 +28,8 @@ void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
 		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: list item is not a GameplayAbility"));
 		return;
 	}
-
-	// Ask the owning list view for this ability's row, so the icon is set as soon as the item is assigned
+	
 	const USlotListView* ListView = Cast<USlotListView>(GetOwningListView());
-	if (!ListView)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: owning list view is not a SlotListView"));
-		return;
-	}
 
 	ConfigureWithWidgetData(ListView->FindWidgetDataForAbility(CachedAbilityCDO->GetClass()));
 }

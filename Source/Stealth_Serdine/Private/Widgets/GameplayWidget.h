@@ -17,7 +17,7 @@ class UGameplayWidget : public UUserWidget
 	GENERATED_BODY()
 public:
 	virtual void NativeConstruct() override;
-	void InitializedWithAbilities(const TMap<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& Abilities);
+	void InitializeWidget(UDataTable* AbilityDataTable);
 private:
 	UPROPERTY(meta=(BindWidget))
 	class USlotListView* SlotListView;

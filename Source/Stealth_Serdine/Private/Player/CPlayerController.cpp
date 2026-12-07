@@ -3,8 +3,10 @@
 
 #include "Player/CPlayerController.h"
 
+#include "AbilitySystemComponent.h"
 #include "CPlayerCharacter.h"
 #include "Widgets/GameplayWidget.h"
+#include "Widgets/SlotWidget.h"
 
 void ACPlayerController::OnPossess(APawn* NewPawn)
 {
@@ -38,7 +40,9 @@ void ACPlayerController::SpawnGameplayWidget()
 	if (!IsLocalPlayerController()) return;
 	if (!GameplayWidgetClass) return;
 	
+	if (!AbilityDataTable) return;
+	
 	GameplayWidget = CreateWidget<UGameplayWidget>(this, GameplayWidgetClass);
 	GameplayWidget->AddToViewport();
-	GameplayWidget->InitializedWithAbilities(CPlayerCharacter->GetInitialAbilities());
+	GameplayWidget->InitializeWidget(AbilityDataTable);
 }
