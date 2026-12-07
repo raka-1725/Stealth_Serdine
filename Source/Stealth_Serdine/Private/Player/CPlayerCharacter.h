@@ -75,6 +75,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	class UInputAction* ChangeActiveEquipped;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	class UInputAction* PauseInputAction;
+	
 	void HandleAbilityInputAction(const struct FInputActionValue& InputActionValue, ECAbilityInputID InputID);
 
 	void HandleLookInput(const struct FInputActionValue& InputActionValue); 
@@ -169,4 +172,12 @@ private:
 	TArray<TSubclassOf<AWeaponTemplate>> WeaponsEquipped;
 	
 	AWeaponTemplate* EquipWeapon(int slot);
+	
+	
+	//Pause
+	bool bPaused;
+	
+	UFUNCTION()
+	void PauseTriggered();
+	
 };

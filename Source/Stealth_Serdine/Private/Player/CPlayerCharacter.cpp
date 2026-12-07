@@ -73,6 +73,7 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		EnhancedInputComponent->BindAction(LookInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleLookInput);
 		EnhancedInputComponent->BindAction(MoveInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleMoveInput);
 		EnhancedInputComponent->BindAction(ChangeActiveEquipped, ETriggerEvent::Started, this, &ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons);
+		EnhancedInputComponent->BindAction(PauseInputAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::PauseTriggered);
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
@@ -307,4 +308,14 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 		}
 	
 	return nullptr;
+}
+
+void ACPlayerCharacter::PauseTriggered()
+{
+	if (!bPaused)
+	{
+		bPaused = true;
+		
+		
+	}
 }
