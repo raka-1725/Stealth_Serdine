@@ -106,7 +106,6 @@ private:
 	UFUNCTION()
 	void TargetForgotten(AActor* ForgottenActor);
 	
-	
 	void SetCurrentTarget(AActor* NewTarget);
 	
 	AActor* GetNextPerceivedActor() const;
@@ -119,6 +118,9 @@ private:
 	//tags
 	void PawnDeadTagUpdated(const FGameplayTag Tag, int32 NewCount);
 	void PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount);
+	
+	bool HasGameplayTag(AActor* ActorToCheck, FGameplayTag Tag);
+	bool IsValidTarget(AActor* ActorToCheck);
 public:
 	//Stun
 	UPROPERTY(EditDefaultsOnly, Category = "Stun")
