@@ -327,6 +327,17 @@ AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)
 	return nullptr;
 }
 
+void ACPlayerCharacter::PlayerDiscardWeapon()
+{
+	if (HeldWeaponBase)
+	{
+		HeldWeaponBase->OnUnEquipped(this);
+		HeldWeaponBase->Destroy();
+	}
+	
+	CurrentWeaponSlot = EWeaponSlot::None;
+}
+
 void ACPlayerCharacter::PauseTriggered()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Pause Triggered"));

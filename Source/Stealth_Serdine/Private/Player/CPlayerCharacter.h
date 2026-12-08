@@ -87,6 +87,8 @@ private:
 	
 	void HandleMoveInput(const struct FInputActionValue& InputActionValue);
 	
+	void HandleInteractInput(const struct FInputActionValue& InputActionValue);
+	
 public:
 	FVector GetRightDirection() const; 
 	FVector GetLookFwdDirection() const;
@@ -178,7 +180,11 @@ private:
 	
 	UPROPERTY()
 	int CapsuleCachedHalfHeight;
+public:
+	UFUNCTION()
+	void PlayerDiscardWeapon();
 	
+private:
 	
 	//Pause
 	bool bPaused;
