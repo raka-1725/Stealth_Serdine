@@ -52,6 +52,11 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	TArray<USoundBase*> EnvironmentalSound;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Animation")
+	UAnimMontage*  ShootMontage;
+	UPROPERTY(EditDefaultsOnly, Category = "Animation")
+	UAnimMontage*  JammedMontage;
+	
 	void DoDamage(FHitResult HitResult);
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Damage")

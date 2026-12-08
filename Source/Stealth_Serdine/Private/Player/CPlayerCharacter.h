@@ -189,6 +189,12 @@ private:
 	UFUNCTION()
 	void SetCurrentWeaponSlot(EWeaponSlot SlotID);
 	
+	UFUNCTION()
+	void ShootCooldownTagUpdated(FGameplayTag Tag, int32 Count);
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	TSubclassOf<UGameplayAbility> ReloadAbility;
+	
 	
 	//Change this to be an actor held
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")

@@ -45,7 +45,7 @@ void AWeaponTemplate::OnEquipped(AActor* OwnerActor)
 		if (AnimationBlueprint)
 		{
 			PlayerCharacter->GetMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
-			PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
+			//PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
 		}
 	}
 }
@@ -59,7 +59,7 @@ void AWeaponTemplate::OnUnEquipped(AActor* OwnerActor)
 		if (AnimationBlueprint)
 		{
 			PlayerCharacter->GetMesh()->GetAnimInstance()->UnlinkAnimClassLayers(AnimationBlueprint);
-			PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->UnlinkAnimClassLayers(AnimationBlueprint);
+			//PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->UnlinkAnimClassLayers(AnimationBlueprint);
 		}
 		UAbilitySystemComponent* OwnerASC = PlayerCharacter->GetAbilitySystemComponent();
 		for (FGameplayAbilitySpecHandle Handle : GrantedAbilitiesHandle)

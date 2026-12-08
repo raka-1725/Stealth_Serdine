@@ -12,6 +12,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
+#include "AbilitySystem/CAbilitySystemTags.h"
 #include "AbilitySystem/CAttributeSet.h"
 #include "Components/CapsuleComponent.h"
 #include "DSP/AudioDebuggingUtilities.h"
@@ -108,6 +109,11 @@ void ACPlayerCharacter::BeginPlay()
 	PlayerCameraManager = Cast<ACPlayerCameraManager>(UGameplayStatics::GetPlayerCameraManager(this,0));
 	PlayerCameraManager->SetViewPitchLimits(CameraPitchUpperLimit, CameraPitchLowerLimit);
 	CapsuleCachedHalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (GetAbilitySystemComponent())
+	{
+		GetAbilitySystemComponent()->RegisterGameplayTagEvent(TAG_ABILITY_SHOOTCOOLDOWN).AddUObject(this, &ACPlayerCharacter::ShootCooldownTagUpdated);
+		GetAbilitySystemComponent()->GiveAbility(ReloadAbility);
+	}
 }
 
 void ACPlayerCharacter::HandleAbilityInputAction(const struct FInputActionValue& InputActionValue,
@@ -326,6 +332,23 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 	{
 		HeldWeaponBase->AttachToComponent(GetMesh(), AttachmentTransformRules, FName("Gun_Socket"));
 	}
+}
+
+void ACPlayerCharacter::ShootCooldownTagUpdated(FGameplayTag Tag, int32 Count)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	
+	if (!ASC) return;
+	
+	if (!ASC->FindAbilitySpecFromClass(ReloadAbility))
+	{
+		ASC->GiveAbility(FGameplayAbilitySpec(ReloadAbility, 1));
+	}
+	if (const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(ReloadAbility))
+	{
+		if (Spec->IsActive()) return;
+	}
+	const bool bActivated = ASC->TryActivateAbilityByClass(ReloadAbility);
 }
 
 AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)

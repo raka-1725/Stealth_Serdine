@@ -4,6 +4,7 @@
 #include "AbilitySystem/PlayerAbilities/GA_RangeShoot.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
+#include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "AI/CAIController.h"
 #include "Player/CPlayerCharacter.h"
@@ -15,6 +16,7 @@ UGA_RangeShoot::UGA_RangeShoot()
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_SPRINT);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CRAWL);
 	BlockAbilitiesWithTag.AddTag(TAG_ABILITY_CROUCH);
+	ActivationBlockedTags.AddTag(TAG_ABILITY_SHOOTCOOLDOWN);
 }
 
 void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -27,8 +29,22 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		return;
 	}
 	
-	if (bool bIsJammed = (FMath::RandRange(0, WeaponJammingTarget + 3) == WeaponJammingTarget)){UE_LOG(LogTemp, Warning, TEXT("Gun Jammed! with Target of %d"), WeaponJammingTarget);
-		return;}
+	if (bool bIsJammed = (FMath::RandRange(0, WeaponJammingTarget + 3) == WeaponJammingTarget))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Gun Jammed! with Target of %d"), WeaponJammingTarget);
+		if (HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
+		{
+			UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, JammedMontage);
+		
+			PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+			PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+			PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+			PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+		
+			PlayMontageAndWait->ReadyForActivation();
+		}
+		return;
+	}
 	
 	ACPlayerCharacter* OwningActor = GetActorForParameters();
 	FCollisionQueryParams QueryParams;
@@ -42,7 +58,17 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		DrawDebugLine(GetWorld(), OwningActor->GetActorLocation(), OwningActor->GetActorLocation() + (OwningActor->GetLookFwdDirection() * GunRange), FColor::Red,
 		false, 5.0f, 5, 5.0f);
 	}
-	
+	if (HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
+	{
+		UAbilityTask_PlayMontageAndWait* PlayMontageAndWait = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, ShootMontage);
+		
+		PlayMontageAndWait->OnCompleted.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+		PlayMontageAndWait->OnCancelled.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+		PlayMontageAndWait->OnInterrupted.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+		PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
+		
+		PlayMontageAndWait->ReadyForActivation();
+	}
 	DoDamage(OutHit);
 }
 
@@ -93,7 +119,6 @@ void UGA_RangeShoot::DoDamage(FHitResult HitResult)
 		ApplyGameplayEffectSpecToTarget(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), 
 			EffectSpecHandle, UAbilitySystemBlueprintLibrary::AbilityTargetDataFromActor(HitResult.GetActor()));
 	}
-	K2_EndAbility();
 }
 
 class ACPlayerCharacter* UGA_RangeShoot::GetActorForParameters()
