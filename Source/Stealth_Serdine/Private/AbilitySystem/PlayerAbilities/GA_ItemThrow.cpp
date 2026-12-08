@@ -87,6 +87,7 @@ void UGA_ItemThrow::TargetConfirmed(const FGameplayAbilityTargetDataHandle& Targ
 			
 			ItemThrown->MoveThrownItemThroughTrajectory(SpecificTargetActor->GetPredictProjectilePathParams(),
 				SpecificTargetActor->GetPredictProjectilePathResults(), TargetActor->GetActorLocation(), bShouldDrawDebug);
+			Owner->PlayerDiscardWeapon();
 		}
 	}
 	

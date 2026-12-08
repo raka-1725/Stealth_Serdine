@@ -25,7 +25,7 @@ void UCAbilitySystemComponent::HealthChanged(const FOnAttributeChangeData& OnAtt
 
 void UCAbilitySystemComponent::ApplyInitialEffects()
 {
-	if (!GetOwner() || !GetOwner()->HasAuthority()) { return; }
+	if (!GetOwner()) { return; }
 
 	for (const TSubclassOf<UGameplayEffect>& InitialEffectClass : InitialEffects)
 	{
@@ -36,7 +36,7 @@ void UCAbilitySystemComponent::ApplyInitialEffects()
 
 void UCAbilitySystemComponent::GiveInitialAbilities()
 {
-	if (!GetOwner() || !GetOwner()->HasAuthority()) { return; }
+	if (!GetOwner()) { return; }
 
 	for (const TPair<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& InitialAbilityPair : InitialAbilities)
 	{

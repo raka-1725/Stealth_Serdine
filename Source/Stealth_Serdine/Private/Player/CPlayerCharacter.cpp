@@ -22,6 +22,7 @@
 #include "Interact/CInspectableItem.h"
 #include "Interact/IInteractInterface.h"
 #include "Player/CPlayerController.h"
+#include "Weapons/GunWeaponBase.h"
 
 
 ACPlayerCharacter::ACPlayerCharacter()
@@ -349,6 +350,7 @@ void ACPlayerCharacter::PlayerDiscardWeapon()
 {
 	if (HeldWeaponBase)
 	{
+		WeaponsEquipped.Remove(HeldWeaponBase->GetClass());
 		HeldWeaponBase->OnUnEquipped(this);
 		HeldWeaponBase->Destroy();
 	}
