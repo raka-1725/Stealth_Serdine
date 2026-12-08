@@ -9,6 +9,7 @@
 #include "AbilitySystem/CAttributeSet.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystem/PlayerAbilities/GA_RangeShoot.h"
+#include "Player/CPlayerCharacter.h"
 #include "Widgets/SlotListView.h"
 
 void UGameplayWidget::NativeConstruct()
@@ -22,30 +23,28 @@ void UGameplayWidget::NativeConstruct()
 void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 {
 	TMap<ECAbilityInputID, TSubclassOf<UGameplayAbility>> Abilities;
+	TSet<FGameplayTag> BoundTags;
 	
 	for (const FName& RowName : AbilityDataTable->GetRowNames())
 	{
 		FAbilityWidgetData* Data = AbilityDataTable->FindRow<FAbilityWidgetData>(RowName,TEXT("AbilityWidgetLookup"));
 		Abilities.Add(Data->InputID, Data->AbilityClass);
 		
-		SlotListView->ConfigureAbilities(Abilities);
-		
+		if (OwnerAbilitySystemComponent && Data->WeaponTag.IsValid() && !BoundTags.Contains(Data->WeaponTag))
+		{
+			BoundTags.Add(Data->WeaponTag);
+			OwnerAbilitySystemComponent->RegisterGameplayTagEvent(Data->WeaponTag, EGameplayTagEventType::NewOrRemoved)
+			   .AddUObject(this, &UGameplayWidget::OnWeaponTagChanged);
+		}
+
 		if (Data->InputID == ECAbilityInputID::Range)
 		{
-			//UGA_RangeShoot* RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass);
-			//UE_LOG(LogTemp, Warning, TEXT("Range Ability Class: %p"), RangeAbility = Cast<UGA_RangeShoot>(Data->AbilityClass));
-			//implement maxcount
-			int max = 8;
-			//int Max = RangeAbility->GetRelatedGunClass()->AmmoSize;
-			
-			
-			//maybe only show max count?
-			//if we gonna show current,then make delegate on ga gun
-			//if (!RangeAbility) return;
-			UpdateAmmoWidget(0,max);
-			
+			//UpdateAmmoWidget(0, 8);
 		}
 	}
+
+	SlotListView->ConfigureAbilities(Abilities);
+
 }
 
 void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
@@ -53,3 +52,9 @@ void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
 	AmmoCountWidget->SetInitialCount(CurrentCount, MaxCount);
 	AmmoCountWidget->UpdateCount(CurrentCount, MaxCount);
 }
+
+void UGameplayWidget::OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount)
+{
+	if (SlotListView) SlotListView->UpdateWeaponSlot(Tag, NewCount > 0);
+}
+

@@ -4,6 +4,7 @@
 #include "Widgets/SlotWidget.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "Components/Border.h"
 #include "Components/Image.h"
 #include "Widgets/SlotListView.h"
 
@@ -14,8 +15,10 @@ void USlotWidget::NativeConstruct()
 	UAbilitySystemComponent* OwnerASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwningPlayerPawn());
 	if (OwnerASC)
 	{
-		OwnerASC->AbilityCommittedCallbacks.AddUObject(this, &USlotWidget::AbilityCommitted);
+		CachedASC = OwnerASC;
 	}
+	Icon->SetBrushTintColor(WeaponSelectedColor);
+	ApplyActiveVisuals(false);
 }
 
 void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
@@ -25,7 +28,6 @@ void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
 	CachedAbilityCDO = Cast<UGameplayAbility>(ListItemObject);
 	if (!CachedAbilityCDO)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: list item is not a GameplayAbility"));
 		return;
 	}
 	
@@ -33,42 +35,40 @@ void USlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
 
 	ConfigureWithWidgetData(ListView->FindWidgetDataForAbility(CachedAbilityCDO->GetClass()));
 }
-void USlotWidget::ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData)
+void USlotWidget::ConfigureWithWidgetData(const FAbilityWidgetData* Data)
 {
-	if (!Icon)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: Icon image is not bound (widget must be named 'Icon')"));
-		return;
-	}
-	if (!SlotWidgetData)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: no data table row for ability %s"), *GetNameSafe(CachedAbilityCDO ? CachedAbilityCDO->GetClass() : nullptr));
-		return;
-	}
-
-	UTexture2D* IconTexture = SlotWidgetData->Icon.LoadSynchronous();
-	if (!IconTexture)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: row for %s has no Icon texture"), *SlotWidgetData->AbilityName.ToString());
-		return;
-	}
-
-	// Creates (or returns) a per-widget dynamic instance. Null if the image's brush is a texture, not a material.
+	CachedWeaponTag = Data->WeaponTag;
+	UTexture2D* IconTexture = Data->Icon.LoadSynchronous();
 	UMaterialInstanceDynamic* IconMaterial = Icon->GetDynamicMaterial();
 	if (!IconMaterial)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SlotWidget: Icon brush image is not a material"));
 		return;
 	}
 
 	IconMaterial->SetTextureParameterValue(IconTextureParamName, IconTexture);
+	if (!CachedASC.IsValid())
+	{
+		CachedASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwningPlayerPawn());
+	}
+	const UAbilitySystemComponent* ASC = CachedASC.Get();
+	ApplyActiveVisuals(ASC && CachedWeaponTag.IsValid() && ASC->HasMatchingGameplayTag(CachedWeaponTag));
 }
 
-void USlotWidget::AbilityCommitted(UGameplayAbility* Ability)
+void USlotWidget::ApplyActiveVisuals(bool bActive)
 {
-	if (Ability->GetClass()->GetDefaultObject() == CachedAbilityCDO)
+	if (Icon)
 	{
-		
+		Icon->SetBrushTintColor(bActive ? WeaponSelectedColor : WeaponSlotNormalColor);
 	}
+	float Up = 1.1f;
+	float Normal = 1.0f;
+	float NewScale = bActive ? Up : Normal;
+	SetRenderScale(FVector2D(NewScale,NewScale));
+	UE_LOG(LogTemp, Warning, TEXT("Slot Widget: ApplyActiveVisuals : %hhd"), bActive);
+}
+
+FGameplayTag USlotWidget::GetWeaponTag() const
+{
+	return CachedWeaponTag;
 }
 

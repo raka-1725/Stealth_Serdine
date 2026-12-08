@@ -19,13 +19,14 @@ public:
 	virtual void NativeConstruct() override;
 	void InitializeWidget(UDataTable* AbilityDataTable);
 	void UpdateAmmoWidget(int CurrentCount, int MaxCount);
+	void OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount);
 private:
-	UPROPERTY(meta=(BindWidget))
+	UPROPERTY(meta=(BindWidget)) 
 	class USlotListView* SlotListView;
 	
 	UPROPERTY(meta=(BindWidget))
 	class UAmmoCountWidget* AmmoCountWidget;
 	
 	UPROPERTY()
-	const class UCAbilitySystemComponent* OwnerAbilitySystemComponent;
+	class UAbilitySystemComponent* OwnerAbilitySystemComponent;
 };

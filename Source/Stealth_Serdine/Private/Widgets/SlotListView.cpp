@@ -13,6 +13,23 @@ void USlotListView::ConfigureAbilities(const TMap<ECAbilityInputID, TSubclassOf<
 	}
 }
 
+void USlotListView::UpdateWeaponSlot(FGameplayTag WeaponTag, bool bIsActive)
+{
+	TArray<UUserWidget*> Entries = GetDisplayedEntryWidgets();
+
+	for (UUserWidget* Entry : Entries)
+	{
+		USlotWidget* SlotEntry = Cast<USlotWidget>(Entry);
+
+		if (!SlotEntry) continue;
+
+		if (SlotEntry->GetWeaponTag() == WeaponTag)
+		{
+			SlotEntry->ApplyActiveVisuals(bIsActive);
+		}
+	}
+}
+
 const struct FAbilityWidgetData* USlotListView::FindWidgetDataForAbility(
 	const TSubclassOf<UGameplayAbility>& AbilityClass) const
 {

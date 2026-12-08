@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Components/ListView.h"
 #include "AbilitySystem/CAbilityInputID.h"
 #include "SlotListView.generated.h"
@@ -19,6 +20,8 @@ public:
 	void ConfigureAbilities(const TMap<ECAbilityInputID, TSubclassOf<UGameplayAbility>>& Abilities);
 	
 	const struct FAbilityWidgetData* FindWidgetDataForAbility(const TSubclassOf<UGameplayAbility>& AbilityClass) const;
+	
+	void UpdateWeaponSlot(FGameplayTag WeaponTag, bool bIsActive);
 	
 private:
 	UPROPERTY(EditAnywhere, Category = "Data")

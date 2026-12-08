@@ -6,6 +6,7 @@
 #include "GameplayAbilitySpec.h"
 #include "AbilitySystem/CAbilityInputID.h"
 #include "Blueprint/UserWidget.h"
+#include "Styling/SlateColor.h"
 #include "Blueprint/IUserObjectListEntry.h"
 #include "SlotWidget.generated.h"
 
@@ -42,7 +43,7 @@ public:
 	virtual void NativeConstruct() override;
 	
 	virtual void NativeOnListItemObjectSet(UObject* ListItemObject) override;
-	void ConfigureWithWidgetData(const FAbilityWidgetData* SlotWidgetData);
+	void ConfigureWithWidgetData(const FAbilityWidgetData* Data);
 	
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Widget")
@@ -51,10 +52,26 @@ private:
 	UPROPERTY(meta=(BindWidget))
 	class UImage* Icon;
 	
-	
 	UPROPERTY()
 	const class UGameplayAbility* CachedAbilityCDO;
 	
-	void AbilityCommitted(UGameplayAbility* Ability);
 	
+	TWeakObjectPtr<UAbilitySystemComponent> CachedASC;
+	
+	FGameplayTag  CachedWeaponTag;
+	
+	bool bAbilityRunning = false;
+	
+	const FAbilityWidgetData* SlotWidgetData = nullptr;
+		
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
+	FSlateColor WeaponSelectedColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
+	FSlateColor WeaponSlotNormalColor;
+	
+	void ApplyActiveVisuals(bool bActive);
+	
+	FGameplayTag GetWeaponTag() const;
 };
