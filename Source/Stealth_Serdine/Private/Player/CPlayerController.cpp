@@ -46,6 +46,8 @@ void ACPlayerController::SpawnGameplayWidget()
 	GameplayWidget = CreateWidget<UGameplayWidget>(this, GameplayWidgetClass);
 	GameplayWidget->AddToViewport();
 	GameplayWidget->InitializeWidget(AbilityDataTable);
+	
+	
 }
 
 void ACPlayerController::SpawnPauseWidget()

@@ -40,13 +40,6 @@ TArray<FHitResult> UCGameplayAbility::GetHitResultsFromSweepLocationTargetData(
 				continue;
 			}
 			
-			if (OwnerTeamInterface)
-			{
-				if (OwnerTeamInterface->GetTeamAttitudeTowards(*Result.GetActor()) != TargetTeamAttitute)
-				{
-					continue;
-				}
-			}
 			HitActors.Add(Result.GetActor());
 			
 			OutResults.Add(Result);
