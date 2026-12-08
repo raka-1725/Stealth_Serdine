@@ -6,21 +6,36 @@
 #include "GameFramework/Actor.h"
 #include "CHideableArea.generated.h"
 
+class UBoxComponent;
+
 UCLASS()
-class ACHideableArea : public AActor
+class STEALTH_SERDINE_API ACHideableArea : public AActor
 {
 	GENERATED_BODY()
-	
-public:	
-	// Sets default values for this actor's properties
+
+public:
 	ACHideableArea();
+	
+	
+	static bool IsAnyAIAwareOf(const UWorld* World, AActor* Player);
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hide")
+	TObjectPtr<UBoxComponent> HideBox;
 
+	UFUNCTION()
+	void OnBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+		bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void OnEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+private:
+	// true = seen, false = cannot
+	void SetPlayerSeen(AActor* Player, bool bCanBeSeen);
+	bool bPlayerHidden = false; 
 };
