@@ -9,7 +9,7 @@
 #include "Components/WidgetComponent.h"
 
 #include "Player/CPlayerController.h"
-#include "Character/CCharacter.h"
+#include "Player/CPlayerCharacter.h"
 
 // Sets default values
 ACInteractableBase::ACInteractableBase()
@@ -42,8 +42,10 @@ void ACInteractableBase::BeginPlay()
 	}
 }
 
+
 void ACInteractableBase::PressedInteract_Implementation(ACCharacter* Character, ACPlayerController* PlayerController)
 {
+	UE_LOG(LogTemp, Log, TEXT("Pressing Interact Button"));
 	IIInteractInterface::PressedInteract_Implementation(Character, PlayerController);
 }
 
@@ -80,12 +82,15 @@ void ACInteractableBase::OnInteractBeginOverlap(UPrimitiveComponent* OverlappedC
 	ACCharacter* Character = Cast<ACCharacter>(OtherActor);
 	if (!IsValid(Character) || !Character->IsPlayerControlled())
 	{
-		return;
+		return;	
 	}
-
 	ACPlayerController* PlayerController = Cast<ACPlayerController>(Character->GetController());
 	if (IsValid(PlayerController))
 	{
+		if (ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(Character))
+		{
+			//Player->SetCurrentInteractable(this);
+		}
 		Execute_StartInteract(this, Character, PlayerController);
 	}
 }
@@ -99,19 +104,15 @@ void ACInteractableBase::OnInteractEndOverlap(UPrimitiveComponent* OverlappedCom
 	{
 		return;
 	}
-
+	
 	ACPlayerController* PlayerController = Cast<ACPlayerController>(Character->GetController());
 	if (IsValid(PlayerController))
 	{
+		if (ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(Character))
+		{
+			//Player->ClearCurrentInteractable(this);
+		}
 		Execute_EndInteract(this, Character, PlayerController);
 	}
-}
-
-
-// Called every frame
-void ACInteractableBase::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
 }
 
