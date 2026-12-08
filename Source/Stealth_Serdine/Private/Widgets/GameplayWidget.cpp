@@ -35,6 +35,7 @@ void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 			BoundTags.Add(Data->WeaponTag);
 			OwnerAbilitySystemComponent->RegisterGameplayTagEvent(Data->WeaponTag, EGameplayTagEventType::NewOrRemoved)
 			   .AddUObject(this, &UGameplayWidget::OnWeaponTagChanged);
+			
 		}
 
 		if (Data->InputID == ECAbilityInputID::Range)
@@ -44,7 +45,7 @@ void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 	}
 
 	SlotListView->ConfigureAbilities(Abilities);
-
+	CrossHairWidget->SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
@@ -56,5 +57,17 @@ void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
 void UGameplayWidget::OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount)
 {
 	if (SlotListView) SlotListView->UpdateWeaponSlot(Tag, NewCount > 0);
+	
+	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("ability.weaponType.range"))))
+	{
+		CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
+	}
+	else
+	{
+		if (CrossHairWidget)
+		{
+			CrossHairWidget->SetVisibility(ESlateVisibility::Hidden);
+		}
+	}
 }
 
