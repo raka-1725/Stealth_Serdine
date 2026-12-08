@@ -39,16 +39,14 @@ void UGA_Melee::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const F
 		PlayMontageAndWait->ReadyForActivation();
 	}
 	
-	if (K2_HasAuthority())
-	{
-		UAbilityTask_WaitGameplayEvent* WaitDamageEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, TAG_ABILITY_BASICATTACK);
-		WaitDamageEvent->EventReceived.AddDynamic(this, &UGA_Melee::DoDamage);
-		WaitDamageEvent->ReadyForActivation();
-	}
+	UAbilityTask_WaitGameplayEvent* WaitDamageEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, TAG_STAT_DODAMAGE);
+	WaitDamageEvent->EventReceived.AddDynamic(this, &UGA_Melee::DoDamage);
+	WaitDamageEvent->ReadyForActivation();
 }
 
 void UGA_Melee::DoDamage(FGameplayEventData EventData)
 {
+	UE_LOG(LogTemp, Warning, TEXT("DoDamage"));
 	TArray<FHitResult> HitResults = GetHitResultsFromSweepLocationTargetData(EventData.TargetData, AttachDetectionSweepRadius, ETeamAttitude::Hostile, bShouldDrawDebug);
 	for (const FHitResult& HitResult : HitResults)
 	{
