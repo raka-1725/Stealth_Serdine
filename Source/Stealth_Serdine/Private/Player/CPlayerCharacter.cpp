@@ -19,6 +19,11 @@
 #include "Stealth_Serdine/Stealth_Serdine.h"
 #include "Weapons/WeaponTemplate.h"
 
+#include "Interact/CInspectableItem.h"
+#include "Interact/IInteractInterface.h"
+#include "Player/CPlayerController.h"
+
+
 ACPlayerCharacter::ACPlayerCharacter()
 {
 	// Create a first person mesh component for the owning player.
@@ -80,6 +85,9 @@ void ACPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		EnhancedInputComponent->BindAction(ChangeActiveEquipped, ETriggerEvent::Started, this, &ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons);
 		EnhancedInputComponent->BindAction(InteractInputAction, ETriggerEvent::Completed, this, &ACPlayerCharacter::HandleInteractInput);
 		EnhancedInputComponent->BindAction(PauseInputAction, ETriggerEvent::Started, this, &ACPlayerCharacter::PauseTriggered);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started,this, &ACPlayerCharacter::Interact);
+		EnhancedInputComponent->BindAction(InspectZoomAction, ETriggerEvent::Triggered, this, &ACPlayerCharacter::HandleInspectZoom);
+
 		
 		for (const TPair<ECAbilityInputID, UInputAction*>& InputActionPair : GameplayAbilityInputActions)
 		{
@@ -119,6 +127,16 @@ void ACPlayerCharacter::HandleAbilityInputAction(const struct FInputActionValue&
 void ACPlayerCharacter::HandleLookInput(const FInputActionValue& InputActionValue)
 {
 	FVector2D InputAction = InputActionValue.Get<FVector2D>();
+	
+	if (ACInspectableItem* Item = Cast<ACInspectableItem>(CurrentInteractable))
+	{
+		if (Item->IsInspecting())
+		{
+			Item->RotateInspect(InputAction);
+			return;
+		}
+	}
+	
 	AddControllerYawInput(InputAction.X);
 	AddControllerPitchInput(InputAction.Y);
 }
@@ -361,3 +379,51 @@ void ACPlayerCharacter::PauseTriggered()
 		PlayerController->SetShowMouseCursor(false);
 	}
 }
+
+////INTERACT
+void ACPlayerCharacter::Interact()
+{
+	UE_LOG(LogTemp, Log, TEXT("Pressed Interact"));
+
+	if (!IsValid(CurrentInteractable))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No Interactable"));
+		return;
+	}
+	
+	ACPlayerController* PC = GetController<ACPlayerController>();
+	IIInteractInterface::Execute_PressedInteract(CurrentInteractable, this, PC);
+}
+
+ACInspectableItem* ACPlayerCharacter::GetActiveInspectItem()
+{
+	ACInspectableItem* Item = Cast<ACInspectableItem>(CurrentInteractable);
+
+	if (Item && Item->IsInspecting())
+	{
+		return Item;
+	}
+
+	return nullptr;
+}
+void ACPlayerCharacter::SetCurrentInteractable(AActor* Interactable)
+{
+	CurrentInteractable = Interactable;
+}
+
+void ACPlayerCharacter::ClearCurrentInteractable(AActor* Interactable)
+{
+	if (CurrentInteractable == Interactable)
+	{
+		CurrentInteractable = nullptr;
+	}
+}
+
+void ACPlayerCharacter::HandleInspectZoom(const struct FInputActionValue& InputActionValue)
+{
+	if (ACInspectableItem* Item = GetActiveInspectItem())
+	{
+		Item->ZoomInspect(InputActionValue.Get<float>());
+	}
+}
+

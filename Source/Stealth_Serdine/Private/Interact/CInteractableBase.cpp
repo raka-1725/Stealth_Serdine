@@ -89,7 +89,7 @@ void ACInteractableBase::OnInteractBeginOverlap(UPrimitiveComponent* OverlappedC
 	{
 		if (ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(Character))
 		{
-			//Player->SetCurrentInteractable(this);
+			Player->SetCurrentInteractable(this);
 		}
 		Execute_StartInteract(this, Character, PlayerController);
 	}
@@ -110,7 +110,7 @@ void ACInteractableBase::OnInteractEndOverlap(UPrimitiveComponent* OverlappedCom
 	{
 		if (ACPlayerCharacter* Player = Cast<ACPlayerCharacter>(Character))
 		{
-			//Player->ClearCurrentInteractable(this);
+			Player->ClearCurrentInteractable(this);
 		}
 		Execute_EndInteract(this, Character, PlayerController);
 	}

@@ -31,8 +31,6 @@ ACInspectableItem::ACInspectableItem()
 
 void ACInspectableItem::RotateInspect(const FVector2D& LookDelta)
 {
-    UE_LOG(LogTemp, Log, TEXT("Rotating: %s"), *LookDelta.ToString());
-
     // If it turns the wrong way, flip the sign on that line
     InspectRotation.Yaw += LookDelta.X * RotationSpeed;
     InspectRotation.Pitch = FMath::Clamp(InspectRotation.Pitch - LookDelta.Y * RotationSpeed, -89.f, 89.f);
@@ -42,8 +40,6 @@ void ACInspectableItem::RotateInspect(const FVector2D& LookDelta)
 
 void ACInspectableItem::ZoomInspect(float Axis)
 {
-    UE_LOG(LogTemp, Log, TEXT("Zooming: %f"), Axis);
-
     const float Step = Mesh->Bounds.SphereRadius * ZoomSpeed;
     InspectDistance = FMath::Clamp(InspectDistance - Axis * Step, MinInspectDistance, MaxInspectDistance);
     ApplyInspectView();
