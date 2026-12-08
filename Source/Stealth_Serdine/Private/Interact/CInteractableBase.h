@@ -8,7 +8,9 @@
 #include "CInteractableBase.generated.h"
 
 class ACCharacter;
+class ACPlayerController;
 class USphereComponent;
+class UStaticMeshComponent;
 class UWidgetComponent;
 class UCInteractWidget;
 
@@ -37,24 +39,15 @@ protected:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Interactable")
 	TObjectPtr<UWidgetComponent> SpatialWidget;
 	
-
+	//Interact Stages
 	virtual void PressedInteract_Implementation(ACCharacter* Character, ACPlayerController* PlayerController) override;
-	
 	virtual void StartInteract_Implementation(ACCharacter* Character, ACPlayerController* PlayerController) override;
-
 	virtual  void EndInteract_Implementation(ACCharacter* Character, ACPlayerController* PlayerController) override;
 	
+	//Interact Overlaps
 	UFUNCTION()
 	void OnInteractBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	UFUNCTION()
 	void OnInteractEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
-	
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-	
-private:
-	UPROPERTY(EditDefaultsOnly, Category = "Interact|UI")
-	TObjectPtr<UCInteractWidget> InteractUI;
 
 };

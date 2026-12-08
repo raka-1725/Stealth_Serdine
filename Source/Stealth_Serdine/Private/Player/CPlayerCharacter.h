@@ -7,6 +7,7 @@
 #include "Character/CCharacter.h"
 #include "CPlayerCharacter.generated.h"
 
+
 /**
  * 
  */
@@ -88,6 +89,26 @@ private:
 	void HandleMoveInput(const struct FInputActionValue& InputActionValue);
 	
 	void HandleInteractInput(const struct FInputActionValue& InputActionValue);
+	
+	///////////////INTERACT
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	class UInputAction* InteractAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	class UInputAction* InspectZoomAction;
+	
+	void HandleInspectZoom(const struct FInputActionValue& InputActionValue);
+	void Interact();
+	
+	class ACInspectableItem* GetActiveInspectItem();
+	
+	UPROPERTY()
+	TObjectPtr<AActor> CurrentInteractable;
+
+
+public:
+	//Interactable
+	void SetCurrentInteractable(AActor* Interactable);
+	void ClearCurrentInteractable(AActor* Interactable);
 	
 public:
 	FVector GetRightDirection() const; 
