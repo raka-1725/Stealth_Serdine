@@ -29,4 +29,8 @@ private:
 	
 	UPROPERTY()
 	class UAbilitySystemComponent* OwnerAbilitySystemComponent;
+	
+	UPROPERTY(meta=(BindWidget))
+	class UUserWidget* CrossHairWidget;
+
 };
