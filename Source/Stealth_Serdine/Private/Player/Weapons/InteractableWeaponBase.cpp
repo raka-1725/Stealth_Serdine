@@ -12,6 +12,7 @@
 void AInteractableWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
+	
 }
 
 void AInteractableWeaponBase::PressedInteract_Implementation(ACCharacter* Character,
