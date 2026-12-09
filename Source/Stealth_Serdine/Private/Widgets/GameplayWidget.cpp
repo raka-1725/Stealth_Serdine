@@ -44,7 +44,7 @@ void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 	}
 
 	SlotListView->ConfigureAbilities(Abilities);
-	CrossHairWidget->SetVisibility(ESlateVisibility::Hidden);
+	CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
 }
 
 void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
