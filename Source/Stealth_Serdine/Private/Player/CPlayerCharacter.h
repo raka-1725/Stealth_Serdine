@@ -225,4 +225,6 @@ private:
 	
 private:
 	void StopPlayerMovement(FGameplayTag Tag,int32 NewCount);
+	FTimerHandle DeathUITimerHandle;
+	void SpawnDeadUI();
 };

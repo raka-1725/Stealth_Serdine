@@ -57,7 +57,7 @@ void UGameplayWidget::OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount)
 {
 	if (SlotListView) SlotListView->UpdateWeaponSlot(Tag, NewCount > 0);
 	
-	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(TAG_STAT_DEAD))
+	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(TAG_ABILITY_AIM_GUN))
 	{
 		CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
 	}

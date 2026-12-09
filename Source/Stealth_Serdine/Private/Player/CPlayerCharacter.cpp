@@ -424,6 +424,15 @@ void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
 {	
 	
 	GetCharacterMovement()->SetMovementMode(MOVE_None);
+	
+	SpawnDeadUI();
+	//GetWorldTimerManager().SetTimer(DeathUITimerHandle,this,&ACPlayerCharacter::SpawnDeadUI,2.0f,false);
+}
+
+void ACPlayerCharacter::SpawnDeadUI()
+{
+	ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
+	PlayerController->SpawnGameEndWiget();
 }
 
 ////INTERACT

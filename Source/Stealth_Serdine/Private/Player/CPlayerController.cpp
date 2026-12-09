@@ -7,6 +7,7 @@
 #include "CPlayerCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Widgets/GameplayWidget.h"
+#include "Widgets/Death/DeathSequence.h"
 #include "Widgets/Slots/SlotWidget.h"
 
 void ACPlayerController::OnPossess(APawn* NewPawn)
@@ -66,4 +67,11 @@ void ACPlayerController::RemovePauseWidget()
 	PauseWidget->RemoveFromViewport();
 	
 	UGameplayStatics::SetGamePaused(GetWorld(), false);
+}
+
+void ACPlayerController::SpawnGameEndWiget()
+{
+	GameEndWidget = CreateWidget<UDeathSequence>(this, GameEndWidgetClass);
+	GameEndWidget->AddToViewport();
+	UE_LOG(LogTemp, Warning, TEXT("SpawnGameEndWiget"));
 }
