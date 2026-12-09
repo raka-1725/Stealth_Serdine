@@ -25,10 +25,13 @@ void UGA_LocomotionTemplate::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		}
 		else
 		{
-			FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(LocomotionEffect, GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
-			FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+			FGameplayEffectSpecHandle EffectSpecHandle = MakeOutgoingGameplayEffectSpec(LocomotionEffect, 
+				GetAbilityLevel(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo()));
+			FGameplayEffectContextHandle EffectContextHandle = MakeEffectContext(GetCurrentAbilitySpecHandle(), 
+				GetCurrentActorInfo());
 			EffectSpecHandle.Data->SetContext(EffectContextHandle);
-			ApplyGameplayEffectSpecToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), EffectSpecHandle);
+			ApplyGameplayEffectSpecToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), 
+				GetCurrentActivationInfo(), EffectSpecHandle);
 		}
 		
 		K2_CommitAbility();

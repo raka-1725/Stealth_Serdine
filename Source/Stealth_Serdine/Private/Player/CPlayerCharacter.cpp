@@ -273,16 +273,6 @@ void ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons(const struct FInputActi
 
 void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 {
-	//GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
-	//const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
-	//if (TagEffectContextHandle.IsValid())
-	//{
-		//if (WeaponSlotTagEffects.Find(SlotID))
-		//{
-			//GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
-		//}
-	//}
-		
 	if (HeldWeaponBase)
 	{
 		HeldWeaponBase->OnUnEquipped(this);
@@ -336,6 +326,27 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 	{
 		HeldWeaponBase->AttachToComponent(GetMesh(), AttachmentTransformRules, FName("Gun_Socket"));
 	}
+}
+
+void ACPlayerCharacter::ApplyTagEffect(class UGameplayEffect* Effect, FGameplayTag Tag)
+{
+	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
+	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
+	if (TagEffectContextHandle.IsValid())
+	{
+		if (Effect)
+		{
+			GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(Effect,1,TagEffectContextHandle);
+		}
+	}
+	SlotTags.Reset();
+	SlotTags.AddTag(Tag);
+}
+
+void ACPlayerCharacter::RemoveTagEffects()
+{
+	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
+	SlotTags.RemoveTags(SlotTags);
 }
 
 void ACPlayerCharacter::ShootCooldownTagUpdated(FGameplayTag Tag, int32 Count)
