@@ -114,6 +114,10 @@ void ACPlayerCharacter::BeginPlay()
 		GetAbilitySystemComponent()->RegisterGameplayTagEvent(TAG_ABILITY_SHOOTCOOLDOWN).AddUObject(this, &ACPlayerCharacter::ShootCooldownTagUpdated);
 		GetAbilitySystemComponent()->GiveAbility(ReloadAbility);
 	}
+	
+	UAbilitySystemComponent* ASC = Cast<UAbilitySystemComponent>(GetAbilitySystemComponent());
+	
+	ASC->RegisterGameplayTagEvent((TAG_STAT_DEAD), EGameplayTagEventType::NewOrRemoved).AddUObject(this, &ACPlayerCharacter::StopPlayerMovement);
 }
 
 void ACPlayerCharacter::HandleAbilityInputAction(const struct FInputActionValue& InputActionValue,
@@ -414,6 +418,12 @@ void ACPlayerCharacter::PauseTriggered()
 		PlayerController->RemovePauseWidget();
 		PlayerController->SetShowMouseCursor(false);
 	}
+}
+
+void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
+{	
+	
+	GetCharacterMovement()->SetMovementMode(MOVE_None);
 }
 
 ////INTERACT

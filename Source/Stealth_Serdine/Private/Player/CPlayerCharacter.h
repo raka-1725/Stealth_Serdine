@@ -222,4 +222,7 @@ private:
 	UFUNCTION()
 	void PauseTriggered();
 	
+	
+private:
+	void StopPlayerMovement(FGameplayTag Tag,int32 NewCount);
 };
