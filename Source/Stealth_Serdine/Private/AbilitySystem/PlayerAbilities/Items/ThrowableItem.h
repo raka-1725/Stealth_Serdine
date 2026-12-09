@@ -7,6 +7,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "ThrowableItem.generated.h"
 
+class AInteractableWeaponBase;
 struct FPredictProjectilePathParams;
 class UProjectileMovementComponent;
 
@@ -54,6 +55,8 @@ private:
 	
 	float DisappearTimer = 5.0f;
 
+	UPROPERTY(EditDefaultsOnly, Category="Throw Params",meta=(AllowPrivateAccess=true))
+	TSubclassOf<AInteractableWeaponBase> WeaponPickupToSpawn;
 	
 public:
 

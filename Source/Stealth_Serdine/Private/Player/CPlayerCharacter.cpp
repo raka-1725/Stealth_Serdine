@@ -269,15 +269,15 @@ void ACPlayerCharacter::ChangeCurrentSlotHeldWithButtons(const struct FInputActi
 
 void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 {
-	GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
-	const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
-	if (TagEffectContextHandle.IsValid())
-	{
-		if (WeaponSlotTagEffects.Find(SlotID))
-		{
-			GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
-		}
-	}
+	//GetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(SlotTags);
+	//const FGameplayEffectContextHandle TagEffectContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
+	//if (TagEffectContextHandle.IsValid())
+	//{
+		//if (WeaponSlotTagEffects.Find(SlotID))
+		//{
+			//GetAbilitySystemComponent()->ApplyGameplayEffectToSelf(WeaponSlotTagEffects.Find(SlotID)->GetDefaultObject(),1,TagEffectContextHandle);
+		//}
+	//}
 		
 	if (HeldWeaponBase)
 	{
@@ -291,7 +291,7 @@ void ACPlayerCharacter::SetCurrentWeaponSlot(EWeaponSlot SlotID)
 	switch (SlotID)
 	{
 	case EWeaponSlot::None:
-		HeldWeaponBase = nullptr;
+		HeldWeaponBase = EquipWeapon(10);
 		break;
 	case EWeaponSlot::Slot1:
 		HeldWeaponBase = EquipWeapon(0);
@@ -374,11 +374,22 @@ void ACPlayerCharacter::PlayerDiscardWeapon()
 	if (HeldWeaponBase)
 	{
 		WeaponsEquipped.Remove(HeldWeaponBase->GetClass());
-		HeldWeaponBase->OnUnEquipped(this);
-		HeldWeaponBase->Destroy();
+		SetCurrentWeaponSlot(EWeaponSlot::None);
 	}
 	
 	CurrentWeaponSlot = EWeaponSlot::None;
+}
+
+bool ACPlayerCharacter::GrabWeaponAndAddToSet(TSubclassOf<class AWeaponTemplate> WeaponToAdd)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Trying to grab Weapon"))
+	if (WeaponsEquipped.Find(WeaponToAdd))
+	{
+		return false;
+	}
+	WeaponsEquipped.Add(WeaponToAdd);
+	SetCurrentWeaponSlot(EWeaponSlot::Slot0);
+	return true;
 }
 
 void ACPlayerCharacter::PauseTriggered()

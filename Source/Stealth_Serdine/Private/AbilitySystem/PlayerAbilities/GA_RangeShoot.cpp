@@ -29,6 +29,8 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		return;
 	}
 	
+	ACPlayerCharacter* OwningActor = GetActorForParameters();
+	
 	if (bool bIsJammed = (FMath::RandRange(0, WeaponJammingTarget + 3) == WeaponJammingTarget))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Gun Jammed! with Target of %d"), WeaponJammingTarget);
@@ -42,11 +44,12 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 			PlayMontageAndWait->OnBlendOut.AddDynamic(this, &UGA_RangeShoot::K2_EndAbility);
 		
 			PlayMontageAndWait->ReadyForActivation();
+			
+			OwningActor->PlayerDiscardWeapon();
 		}
 		return;
 	}
 	
-	ACPlayerCharacter* OwningActor = GetActorForParameters();
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(OwningActor);
 	FHitResult OutHit;

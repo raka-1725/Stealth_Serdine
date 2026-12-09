@@ -12,6 +12,7 @@
  * 
  */
 
+class AWeaponTemplate;
 class UGameplayEffect;
 //Each Slot is numbered based on the number keys on the top.
 UENUM()
@@ -210,6 +211,8 @@ private:
 public:
 	UFUNCTION()
 	void PlayerDiscardWeapon();
+	UFUNCTION()
+	bool GrabWeaponAndAddToSet(TSubclassOf<class AWeaponTemplate> WeaponToAdd);
 	
 private:
 	

@@ -6,6 +6,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/GameplayStaticsTypes.h"
+#include "Player/Weapons/InteractableWeaponBase.h"
 
 // Sets default values
 AThrowableItem::AThrowableItem()
@@ -32,7 +33,13 @@ void AThrowableItem::Tick(float DeltaTime)
 	
 	if (DisappearTimer <= 0.0f)
 	{
-		this->Destroy();
+		FActorSpawnParameters SpawnParams;
+		AInteractableWeaponBase* SpawnedWeapon = GetWorld()->SpawnActor<AInteractableWeaponBase>(WeaponPickupToSpawn, GetActorLocation(), FRotator::ZeroRotator, SpawnParams);
+		if (SpawnedWeapon)
+		{
+			this->Destroy();
+		}
+
 	}
 
 }
