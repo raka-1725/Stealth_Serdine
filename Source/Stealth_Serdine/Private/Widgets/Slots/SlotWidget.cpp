@@ -1,12 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Widgets/SlotWidget.h"
+#include "Widgets/Slots/SlotWidget.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Components/Border.h"
 #include "Components/Image.h"
-#include "Widgets/SlotListView.h"
+#include "Widgets/Slots/SlotListView.h"
 
 void USlotWidget::NativeConstruct()
 {

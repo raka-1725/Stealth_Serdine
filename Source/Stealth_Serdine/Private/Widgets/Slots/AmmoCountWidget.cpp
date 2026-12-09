@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Widgets/AmmoCountWidget.h"
+#include "Widgets/Slots/AmmoCountWidget.h"
 
 void UAmmoCountWidget::SetInitialCount(int CurrentCount, int MaxCount)
 {

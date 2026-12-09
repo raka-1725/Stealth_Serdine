@@ -3,18 +3,27 @@
 
 #include "Player/GC_PlayerDeath.h"
 
+#include "CPlayerCharacter.h"
+
+bool UGC_PlayerDeath::OnActive_Implementation(AActor* MyTarget, const FGameplayCueParameters& Parameters) const
+{
+	PlayDeathMontage(MyTarget);
+	return true;
+}
+
 bool UGC_PlayerDeath::OnExecute_Implementation(AActor* MyTarget, const FGameplayCueParameters& Parameters) const
 {
-	USkeletalMeshComponent* TargetSkeletalMesh = MyTarget->GetComponentByClass<USkeletalMeshComponent>();
-	UE_LOG(LogTemp, Warning, TEXT("Death Animation Init"));
-	if (TargetSkeletalMesh)
-	{
-		UAnimInstance* TargetAnimInst = TargetSkeletalMesh->GetAnimInstance(); 
-		if (TargetAnimInst)
-		{
-			TargetAnimInst->Montage_Play(DeathMontage);
-			UE_LOG(LogTemp, Warning, TEXT("Death Animation Installed"));
-		}
-	}
+	PlayDeathMontage(MyTarget);
 	return true;
+}
+
+void UGC_PlayerDeath::PlayDeathMontage(AActor* Target) const
+{
+	ACPlayerCharacter* Character = Cast<ACPlayerCharacter>(Target);
+	if (!Character || !DeathMontage)
+	{
+		return;
+	}
+	Character->GetMesh()->GetAnimClass();
+	Character->PlayAnimMontage(DeathMontage);
 }

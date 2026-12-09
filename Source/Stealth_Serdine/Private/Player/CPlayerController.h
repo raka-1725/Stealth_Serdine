@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GenericTeamAgentInterface.h"
 #include "GameFramework/PlayerController.h"
-#include "Widgets/PauseMenu.h"
+#include "Widgets/Menu/PauseMenu.h"
 #include "CPlayerController.generated.h"
 
 /**

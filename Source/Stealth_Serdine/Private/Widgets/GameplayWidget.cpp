@@ -4,12 +4,12 @@
 #include "Widgets/GameplayWidget.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
-#include "AmmoCountWidget.h"
-#include "SlotWidget.h"
+#include "Slots/AmmoCountWidget.h"
+#include "Slots/SlotWidget.h"
 #include "AbilitySystem/CAttributeSet.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
-#include "Widgets/SlotListView.h"
+#include "Widgets/Slots/SlotListView.h"
 
 void UGameplayWidget::NativeConstruct()
 {

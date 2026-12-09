@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Widgets/SlotListView.h"
+#include "Widgets/Slots/SlotListView.h"
 #include "Abilities/GameplayAbility.h"
 #include "SlotWidget.h"
 

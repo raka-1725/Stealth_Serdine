@@ -7,7 +7,7 @@
 #include "CPlayerCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Widgets/GameplayWidget.h"
-#include "Widgets/SlotWidget.h"
+#include "Widgets/Slots/SlotWidget.h"
 
 void ACPlayerController::OnPossess(APawn* NewPawn)
 {

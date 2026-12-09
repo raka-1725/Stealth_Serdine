@@ -15,11 +15,13 @@ class UGC_PlayerDeath : public UGameplayCueNotify_Static
 	GENERATED_BODY()
 	
 public:
+	virtual bool OnActive_Implementation(AActor* MyTarget, const FGameplayCueParameters& Parameters) const override;
+	
 	virtual bool OnExecute_Implementation(AActor* MyTarget, const FGameplayCueParameters& Parameters) const override;
 	
 private:
 	UPROPERTY(EditDefaultsOnly, Category="Animaiton")
 	class UAnimMontage* DeathMontage;
-	
-	
+
+	void PlayDeathMontage(AActor* Target) const;
 };

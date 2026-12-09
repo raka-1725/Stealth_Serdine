@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Framework/CGameMode.h"
-#include "Widgets/MainMenu.h"
+#include "Widgets/Menu/MainMenu.h"
 #include "MainMenuGameMode.generated.h"
 
 /**
