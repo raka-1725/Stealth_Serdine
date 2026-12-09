@@ -8,8 +8,7 @@
 #include "SlotWidget.h"
 #include "AbilitySystem/CAttributeSet.h"
 #include "AbilitySystem/CAbilitySystemComponent.h"
-#include "AbilitySystem/PlayerAbilities/GA_RangeShoot.h"
-#include "Player/CPlayerCharacter.h"
+#include "AbilitySystem/CAbilitySystemTags.h"
 #include "Widgets/SlotListView.h"
 
 void UGameplayWidget::NativeConstruct()
@@ -58,7 +57,7 @@ void UGameplayWidget::OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount)
 {
 	if (SlotListView) SlotListView->UpdateWeaponSlot(Tag, NewCount > 0);
 	
-	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("ability.weaponType.range"))))
+	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(TAG_STAT_DEAD))
 	{
 		CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
 	}

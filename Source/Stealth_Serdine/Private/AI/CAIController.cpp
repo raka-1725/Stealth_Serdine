@@ -134,6 +134,8 @@ bool ACAIController::IsTargetCurrentlySeen() const
 void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	if (!IsValid(Actor)) return;
+	if (!IsValidTarget(Actor)) return;
+	
 	//const FAISenseID TeamSenseID = UAISense::GetSenseID(UAISense_Team::StaticClass());
 	const FAISenseID SightSenseID = UAISense::GetSenseID(UAISense_Sight::StaticClass());
 	const FAISenseID HearingSenseID = UAISense::GetSenseID(UAISense_Hearing::StaticClass());
@@ -326,6 +328,29 @@ void ACAIController::PawnStunTagUpdated(const FGameplayTag Tag, int32 NewCount)
 		PerceptionComponent->RequestStimuliListenerUpdate();
 		StateTreeComponent->StartLogic();
 	}
+}
+
+bool ACAIController::HasGameplayTag(AActor* ActorToCheck, FGameplayTag TagToIgnore)
+{
+	if (!IsValid(ActorToCheck) || !TagToIgnore.IsValid()) return false;
+	const UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(ActorToCheck);
+	return ASC && ASC->HasMatchingGameplayTag(TagToIgnore);
+}
+
+bool ACAIController::IsValidTarget(AActor* ActorToCheck)
+{
+	if (!IsValid(ActorToCheck) || ActorToCheck == GetPawn()) return false;
+	if (ActorToCheck->ActorHasTag(TEXT("Enemy"))) return false;
+
+	const APawn* PlayerPawn = Cast<APawn>(ActorToCheck);
+	if (!PlayerPawn || !PlayerPawn->IsPlayerControlled()) return false;
+	if (HasGameplayTag(ActorToCheck, TAG_STAT_DEAD))
+	{
+		SetCurrentTarget(nullptr);
+		return false;
+	}
+
+	return true;
 }
 
 bool ACAIController::ActivateStun()
