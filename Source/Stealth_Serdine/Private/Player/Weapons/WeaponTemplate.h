@@ -3,10 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "GameFramework/Actor.h"
 #include "WeaponTemplate.generated.h"
 
 
+struct FGameplayTagContainer;
+struct FGameplayTag;
 enum class ECAbilityInputID : uint8;
 
 UCLASS()
@@ -45,6 +48,10 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
 	TArray<struct FGameplayAbilitySpecHandle> GrantedAbilitiesHandle;
+	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
+	TSubclassOf<class UGameplayEffect> TagEffect;
+	UPROPERTY(EditDefaultsOnly, Category = "ItemData")
+	FGameplayTag EffectTag;
 	
 public:
 	

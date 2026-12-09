@@ -213,6 +213,10 @@ public:
 	void PlayerDiscardWeapon();
 	UFUNCTION()
 	bool GrabWeaponAndAddToSet(TSubclassOf<class AWeaponTemplate> WeaponToAdd);
+	UFUNCTION()
+	void ApplyTagEffect(class UGameplayEffect* Effect, FGameplayTag Tag);
+	UFUNCTION()
+	void RemoveTagEffects();
 	
 private:
 	

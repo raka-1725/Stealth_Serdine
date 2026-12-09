@@ -47,6 +47,8 @@ void AWeaponTemplate::OnEquipped(AActor* OwnerActor)
 			PlayerCharacter->GetMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
 			//PlayerCharacter->GetFirstPersonMesh()->GetAnimInstance()->LinkAnimClassLayers(AnimationBlueprint);
 		}
+		
+		PlayerCharacter->ApplyTagEffect(TagEffect.GetDefaultObject(), EffectTag);
 	}
 }
 
@@ -67,6 +69,8 @@ void AWeaponTemplate::OnUnEquipped(AActor* OwnerActor)
 			OwnerASC->ClearAbility(Handle);
 		}
 		GrantedAbilitiesHandle.Empty();
+		
+		PlayerCharacter->RemoveTagEffects();
 	}
 }
 
