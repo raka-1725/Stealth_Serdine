@@ -7,6 +7,7 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "AbilitySystem/CAbilitySystemTags.h"
 #include "AI/CAIController.h"
+#include "Perception/AISense_Hearing.h"
 #include "Player/CPlayerCharacter.h"
 
 UGA_RangeShoot::UGA_RangeShoot()
@@ -73,6 +74,9 @@ void UGA_RangeShoot::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		PlayMontageAndWait->ReadyForActivation();
 	}
 	DoDamage(OutHit);
+	
+	//reporting gun shot
+	UAISense_Hearing::ReportNoiseEvent(GetWorld(), OwningActor->GetActorLocation(),1, nullptr,ReportRange,NAME_None);
 }
 
 void UGA_RangeShoot::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)

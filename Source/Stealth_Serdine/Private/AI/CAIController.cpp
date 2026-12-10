@@ -195,6 +195,8 @@ void ACAIController::TargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus
 			{
 				LastSeenLocation = Stimulus.StimulusLocation;
 			}
+			
+			UE_LOG(LogTemp,Warning, TEXT("Sound percept sensed"));
 		}
 	}
 	

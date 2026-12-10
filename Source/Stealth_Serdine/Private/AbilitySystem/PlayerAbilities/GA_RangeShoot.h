@@ -45,6 +45,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
 	float GunRange = 200.0f;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Gameplay")
+	float ReportRange = 200.0f;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	class USoundBase* AttackSound;
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
