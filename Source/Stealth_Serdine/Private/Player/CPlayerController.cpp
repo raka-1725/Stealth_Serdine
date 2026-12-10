@@ -69,7 +69,7 @@ void ACPlayerController::RemovePauseWidget()
 	UGameplayStatics::SetGamePaused(GetWorld(), false);
 }
 
-void ACPlayerController::SpawnGameEndWiget()
+void ACPlayerController::SpawnGameEndWidget()
 {
 	GameEndWidget = CreateWidget<UDeathSequence>(this, GameEndWidgetClass);
 	GameEndWidget->AddToViewport();

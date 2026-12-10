@@ -443,7 +443,7 @@ void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
 void ACPlayerCharacter::SpawnDeadUI()
 {
 	ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
-	PlayerController->SpawnGameEndWiget();
+	PlayerController->SpawnGameEndWidget();
 }
 
 ////INTERACT

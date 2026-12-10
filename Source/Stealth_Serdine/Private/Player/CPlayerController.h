@@ -66,6 +66,6 @@ private:
 public:
 	void SpawnPauseWidget();
 	void RemovePauseWidget();
-	void SpawnGameEndWiget();
+	void SpawnGameEndWidget();
 	
 };
