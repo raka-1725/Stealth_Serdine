@@ -15,8 +15,9 @@ class UMainMenu : public UUserWidget
 {
 	GENERATED_BODY()
 	void NativeConstruct() override;
+
 private:
-	UPROPERTY()
+	UPROPERTY(EditAnywhere)
 	TSubclassOf<class ULoadingWidget> LoadingWidgetClass;
 	
 	UPROPERTY()
@@ -30,6 +31,10 @@ private:
 	
 	UPROPERTY(meta=(BindWidget))
 	UButton* Quit_Button;
+	
+public:
+	UFUNCTION()
+	void CreateLoadingWidget();
 
 private:
 	UFUNCTION()
