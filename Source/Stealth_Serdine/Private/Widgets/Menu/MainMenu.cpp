@@ -4,6 +4,7 @@
 #include "Widgets/Menu/MainMenu.h"
 
 #include "LoadingWidget.h"
+#include "Framework/MainMenuGameMode.h"
 #include "Kismet/GameplayStatics.h"
 
 void UMainMenu::NativeConstruct()
@@ -18,16 +19,22 @@ void UMainMenu::NativeConstruct()
 	Quit_Button->OnClicked.AddDynamic(this, &UMainMenu::OnQuitButtonClicked);
 }
 
-void UMainMenu::OnStartButtonClicked()
+void UMainMenu::CreateLoadingWidget()
 {
 	LoadWiget = CreateWidget<ULoadingWidget>(GetWorld(), LoadingWidgetClass);
 	LoadWiget->AddToViewport();
-	
-	UGameplayStatics::OpenLevel(GetWorld(), MainLevelName);
 	GetOwningPlayer()->SetShowMouseCursor(false);
 	UGameplayStatics::SetViewportMouseCaptureMode(GetWorld(), EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown);
 	
+	AMainMenuGameMode* GM = Cast<AMainMenuGameMode>(UGameplayStatics::GetGameMode(GetWorld()));
+	GM->LoadMainLevel();
+
 	RemoveFromParent();
+}
+
+void UMainMenu::OnStartButtonClicked()
+{
+	CreateLoadingWidget();
 }
 
 void UMainMenu::OnQuitButtonClicked()
