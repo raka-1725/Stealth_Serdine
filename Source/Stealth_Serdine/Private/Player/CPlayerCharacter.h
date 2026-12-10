@@ -196,7 +196,6 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	TSubclassOf<UGameplayAbility> ReloadAbility;
 	
-	
 	//Change this to be an actor held
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	TObjectPtr<class AWeaponTemplate> HeldWeaponBase;

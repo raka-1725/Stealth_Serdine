@@ -44,7 +44,7 @@ void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
 	}
 
 	SlotListView->ConfigureAbilities(Abilities);
-	CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
+	CrossHairWidget->SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UGameplayWidget::UpdateAmmoWidget(int CurrentCount, int MaxCount)
@@ -57,7 +57,7 @@ void UGameplayWidget::OnWeaponTagChanged(const FGameplayTag Tag, int32 NewCount)
 {
 	if (SlotListView) SlotListView->UpdateWeaponSlot(Tag, NewCount > 0);
 	
-	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(TAG_ABILITY_AIM_GUN))
+	if (NewCount > 0 && OwnerAbilitySystemComponent->HasMatchingGameplayTag(TAG_ABILITY_WEAPONHELDTYPE_RANGE))
 	{
 		CrossHairWidget->SetVisibility(ESlateVisibility::Visible);
 	}

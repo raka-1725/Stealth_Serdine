@@ -351,6 +351,8 @@ void ACPlayerCharacter::RemoveTagEffects()
 
 void ACPlayerCharacter::ShootCooldownTagUpdated(FGameplayTag Tag, int32 Count)
 {
+	if (Count <= 0){return;}
+	UE_LOG(LogTemp, Warning, TEXT("Shoot Cooldown activated"));
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
 	
 	if (!ASC) return;
@@ -363,7 +365,8 @@ void ACPlayerCharacter::ShootCooldownTagUpdated(FGameplayTag Tag, int32 Count)
 	{
 		if (Spec->IsActive()) return;
 	}
-	const bool bActivated = ASC->TryActivateAbilityByClass(ReloadAbility);
+	ASC->TryActivateAbilityByClass(ReloadAbility);
+	
 }
 
 AWeaponTemplate* ACPlayerCharacter::EquipWeapon(int slot)

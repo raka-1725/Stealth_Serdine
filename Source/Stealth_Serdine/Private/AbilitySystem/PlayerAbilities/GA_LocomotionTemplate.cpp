@@ -11,6 +11,12 @@
 void UGA_LocomotionTemplate::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
+	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		return;
+	}
+	
 	UE_LOG(LogTemp, Warning, TEXT("Ability Triggered"));
 	
 	if (HasAuthorityOrPredictionKey(CurrentActorInfo, &CurrentActivationInfo))
@@ -34,7 +40,6 @@ void UGA_LocomotionTemplate::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 				GetCurrentActivationInfo(), EffectSpecHandle);
 		}
 		
-		K2_CommitAbility();
 		K2_EndAbility();
 		return;
 	}

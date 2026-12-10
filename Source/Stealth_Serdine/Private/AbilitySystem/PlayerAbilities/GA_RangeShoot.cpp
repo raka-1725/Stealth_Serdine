@@ -92,7 +92,6 @@ void UGA_RangeShoot::GetAndSetAttachedWeaponValues()
 		AttackSound = GunWeaponTemplate->GetAttackSound();
 		GunEmptySound = GunWeaponTemplate->GetEmptySound();
 		EnvironmentalSound = GunWeaponTemplate->GetEnvironmentalSounds();
-		MuzzleOffset = GunWeaponTemplate->GetMuzzleOffset();
 	
 		GunWeaponTemplate->DestroyConstructedComponents();
 	}
