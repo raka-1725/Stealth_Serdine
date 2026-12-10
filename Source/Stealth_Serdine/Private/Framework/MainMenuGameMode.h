@@ -3,7 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/StreamableManager.h"
 #include "Framework/CGameMode.h"
+#include "Kismet/GameplayStatics.h"
 #include "Widgets/Menu/MainMenu.h"
 #include "MainMenuGameMode.generated.h"
 
@@ -23,4 +25,15 @@ class AMainMenuGameMode : public ACGameMode
 	UPROPERTY()
 	UMainMenu* MainMenuWidget;
 	
+public:
+	UPROPERTY(EditAnywhere, Category="Level")
+	TSoftObjectPtr<UWorld> MainLevel;
+	
+	FStreamableManager Loader;
+	
+	UFUNCTION()
+	void OpenMainLevel();
+	
+	UFUNCTION()
+	void LoadMainLevel();
 };
