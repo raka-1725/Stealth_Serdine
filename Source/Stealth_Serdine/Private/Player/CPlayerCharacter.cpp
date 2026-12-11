@@ -437,6 +437,7 @@ void ACPlayerCharacter::PauseTriggered()
 void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
 {	
 	
+	if (NewCount < 2){return;}
 	GetCharacterMovement()->SetMovementMode(MOVE_None);
 	
 	SpawnDeadUI();
@@ -447,6 +448,35 @@ void ACPlayerCharacter::SpawnDeadUI()
 {
 	ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
 	PlayerController->SpawnGameEndWidget();
+}
+
+bool ACPlayerCharacter::AddToInventory(AActor* InventoryActor)
+{
+	if (InventoryActor)
+	{
+		InventoryActors.Add(InventoryActor);
+		return true;
+	}
+	return false;
+}
+
+AActor* ACPlayerCharacter::RemoveFromInventory(AActor* InventoryActor)
+{
+	bool CanRemove = false;
+	for (AActor* Actor : InventoryActors)
+	{
+		if (Actor == InventoryActor)
+		{
+			CanRemove = true;
+			break;
+		}
+	}
+	if (CanRemove)
+	{
+		InventoryActors.Remove(InventoryActor);
+		return InventoryActor;
+	}
+	return nullptr;
 }
 
 ////INTERACT

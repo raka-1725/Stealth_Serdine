@@ -20,6 +20,10 @@ void UCAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, flo
 	{
 		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxPipes());
 	}
+	if (Attribute == GetCurrentSpeedAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxSpeed());
+	}
 }
 
 void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
@@ -35,5 +39,9 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 	if (Data.EvaluatedData.Attribute == GetPipesHeldAttribute())
 	{
 		SetPipesHeld(FMath::Clamp(GetPipesHeld(), 0, GetMaxPipes()));
+	}
+	if (Data.EvaluatedData.Attribute == GetCurrentSpeedAttribute())
+	{
+		SetCurrentSpeed(FMath::Clamp(GetCurrentSpeed(), 0, GetMaxSpeed()));
 	}
 }

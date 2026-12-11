@@ -118,7 +118,7 @@ public:
 	
 private:	
 	UPROPERTY(EditDefaultsOnly, Category = "Locomotion")
-	float SprintMult = 2.0f;
+	float SprintMult = 1.5f;
 	UPROPERTY(EditDefaultsOnly, Category = "Locomotion")
 	float CachedWalkSpeed;
 	
@@ -230,4 +230,19 @@ private:
 	void StopPlayerMovement(FGameplayTag Tag,int32 NewCount);
 	FTimerHandle DeathUITimerHandle;
 	void SpawnDeadUI();
+	
+	
+	//--------------------------------------------------------------------//
+	//                             Inventory                              //
+	//--------------------------------------------------------------------//
+public:
+	
+	UFUNCTION()
+	bool AddToInventory(AActor* InventoryActor); //Temporary just for now
+	
+	UFUNCTION()
+	AActor* RemoveFromInventory(AActor* InventoryActor);
+private:
+	UPROPERTY()
+	TArray<AActor*> InventoryActors;
 };

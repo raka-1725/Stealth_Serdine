@@ -23,6 +23,8 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, Ammo);
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, PipesHeld);
 	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, MaxPipes);
+	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, CurrentSpeed);
+	ATTRIBUTE_ACCESSORS_BASIC(UCAttributeSet, MaxSpeed);
 	
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
@@ -42,4 +44,9 @@ private:
 	FGameplayAttributeData PipesHeld;
 	UPROPERTY()
 	FGameplayAttributeData MaxPipes;
+	
+	UPROPERTY()
+	FGameplayAttributeData CurrentSpeed;
+	UPROPERTY()
+	FGameplayAttributeData MaxSpeed;
 };
