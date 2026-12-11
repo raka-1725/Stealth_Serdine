@@ -14,6 +14,10 @@ UCLASS()
 class UAmmoCountWidget : public UUserWidget
 {
 	GENERATED_BODY()
+public:
+	virtual void NativePreConstruct() override;
+	void SetAndBindWithAbilitySystemComponent(class UAbilitySystemComponent* AbilitySystemComponent, const struct FGameplayAttribute& Attribute, const struct FGameplayAttribute& MaxAttribute);
+
 private:
 	UPROPERTY(meta=(BindWidget))
 	UTextBlock* AmmoCountText;
@@ -27,9 +31,12 @@ private:
 public:
 	UFUNCTION()
 	void SetInitialCount(int CurrentCount, int MaxCount);
-	
+
 	UFUNCTION()
 	void UpdateCount(int CurrentCount, int MaxCount);
+	
+	void ValueChanged(const struct FOnAttributeChangeData& ChangedData);
+	void MaxValueChanged(const struct FOnAttributeChangeData& ChangedData);
 	
 private:
 	void UpdateCountText();

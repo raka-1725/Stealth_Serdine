@@ -58,6 +58,21 @@ void UCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 }
 
+FRotator UCAnimInstance::GetLookRotationForIK() const
+{
+	const FRotator NewLookRotation = FRotator(GetLookYawOffset()/2, -GetLookPitchOffset()/2, 0.0f);
+	return NewLookRotation;
+}
+
+FRotator UCAnimInstance::GetLookRotationForGunIK() const
+{
+	float Pitch = FMath::Clamp((GetLookPitchOffset()/-2), -60,20); //Use in Yaw
+	float Yaw = FMath::Clamp((GetLookYawOffset()/-2),-60,60); //Use in pitch
+	float Roll = FMath::Clamp((LookRotationOffset.Roll/-2), -60, 60);
+	const FRotator NewLookRotation = FRotator(Yaw, Pitch, Roll);
+	return NewLookRotation;
+}
+
 void UCAnimInstance::AimTagUpdated(const FGameplayTag Tag, int32 NewCount)
 {
 	bIsAiming = NewCount > 0;

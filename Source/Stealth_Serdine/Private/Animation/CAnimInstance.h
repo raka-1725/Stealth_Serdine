@@ -36,6 +36,12 @@ public:
 	UFUNCTION(BlueprintCallable, meta = (BlueprintThreadSafe))
 	FORCEINLINE float GetLookPitchOffset() const { return LookRotationOffset.Pitch; }
 	
+	UFUNCTION(BlueprintCallable, meta = (BlueprintThreadSafe))
+	FRotator GetLookRotationForIK() const;
+	
+	UFUNCTION(BlueprintCallable, meta = (BlueprintThreadSafe))
+	FRotator GetLookRotationForGunIK() const;
+	
 private:
 	UPROPERTY()
 	class ACharacter* OwningCharacter;
