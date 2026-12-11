@@ -27,5 +27,5 @@ void UGameEndWidget::OnReStartClicked()
 void UGameEndWidget::OnQuitClicked()
 {
 	//Loading main menu
-	//UGameplayStatics::OpenLevel(GetWorld(), "MainMenu");
+	UGameplayStatics::OpenLevel(GetWorld(), "MainMenu");
 }

@@ -437,7 +437,7 @@ void ACPlayerCharacter::PauseTriggered()
 void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
 {	
 	
-	if (NewCount < 2){return;}
+	if (NewCount > 2){return;}
 	GetCharacterMovement()->SetMovementMode(MOVE_None);
 	
 	SpawnDeadUI();
@@ -447,6 +447,7 @@ void ACPlayerCharacter::StopPlayerMovement(FGameplayTag Tag,int32 NewCount)
 void ACPlayerCharacter::SpawnDeadUI()
 {
 	ACPlayerController* PlayerController = Cast<ACPlayerController>(GetController());
+	PlayerController->SetShowMouseCursor(true);
 	PlayerController->SpawnGameEndWidget();
 }
 
