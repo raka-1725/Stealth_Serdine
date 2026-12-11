@@ -17,6 +17,7 @@ void UGameplayWidget::NativeConstruct()
 	
 	UCAbilitySystemComponent* AbilitySystemComponent = Cast<UCAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwningPlayerPawn()));
 	OwnerAbilitySystemComponent = AbilitySystemComponent;
+	AmmoCountWidget->SetAndBindWithAbilitySystemComponent(AbilitySystemComponent, UCAttributeSet::GetAmmoAttribute(), UCAttributeSet::GetMaxAmmoAttribute());
 }
 
 void UGameplayWidget::InitializeWidget(UDataTable* AbilityDataTable)
