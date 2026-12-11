@@ -26,5 +26,5 @@ void UPauseMenu::OnResumeClicked()
 void UPauseMenu::OnQuitClicked()
 {
 	//Loading main menu
-	//UGameplayStatics::OpenLevel(GetWorld(), "Level_MainMenu");
+	UGameplayStatics::OpenLevel(GetWorld(), "Level_MainMenu");
 }
